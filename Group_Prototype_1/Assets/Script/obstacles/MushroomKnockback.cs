@@ -1,11 +1,5 @@
 using System.Collections;
 using UnityEngine;
-/// <summary>
-/// makes the player bounce off a mushroom when they touch it. The player is pushed away from the mushroom and pops up into the air.
-/// can be used for other objects as well, like a spring or a trampoline. The player is pushed away from the object and pops up into the air.
-/// </summary>
-// Attach to your mushroom with a Collider (set "Is Trigger" to true).
-// Works directly with CharacterController
 
 public class MushroomKnockback : MonoBehaviour
 {
@@ -22,21 +16,58 @@ public class MushroomKnockback : MonoBehaviour
     [Tooltip("Prevents re-triggering on the same player immediately.")]
     public float cooldown = 0.3f;
 
+    [Header("Knockback Audio")]
+    public AudioClip knockbackSound;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 0.7f;
+
+    private AudioSource knockbackAudio;
+
     private float lastTriggerTime = -10f;
+
+    private void Awake()
+    {
+        knockbackAudio = gameObject.AddComponent<AudioSource>();
+
+        knockbackAudio.playOnAwake = false;
+        knockbackAudio.loop = false;
+        knockbackAudio.spatialBlend = 1f;
+        knockbackAudio.dopplerLevel = 0f;
+        knockbackAudio.rolloffMode = AudioRolloffMode.Linear;
+        knockbackAudio.minDistance = 3f;
+        knockbackAudio.maxDistance = 30f;
+    }
+
+    private void PlayKnockbackSound()
+    {
+        if (knockbackAudio != null && knockbackSound != null)
+        {
+            knockbackAudio.Stop();
+
+            knockbackAudio.PlayOneShot(
+                knockbackSound,
+                soundVolume
+            );
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
         if (Time.time - lastTriggerTime < cooldown) return;
 
-        // Find the CharacterController on the player or its parent
-        CharacterController controller = other.GetComponentInParent<CharacterController>();
+        CharacterController controller =
+            other.GetComponentInParent<CharacterController>();
+
         if (controller == null) return;
 
         lastTriggerTime = Time.time;
 
-        // Calculate horizontal direction away from the mushroom
-        Vector3 direction = controller.transform.position - transform.position;
+        // Calculate horizontal direction away from the object.
+        Vector3 direction =
+            controller.transform.position - transform.position;
+
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.001f)
@@ -44,10 +75,17 @@ public class MushroomKnockback : MonoBehaviour
         else
             direction.Normalize();
 
-        StartCoroutine(PushController(controller, direction));
+        // Play sound when the player is launched.
+        PlayKnockbackSound();
+
+        StartCoroutine(
+            PushController(controller, direction)
+        );
     }
 
-    private IEnumerator PushController(CharacterController controller, Vector3 horizontalDir)
+    private IEnumerator PushController(
+        CharacterController controller,
+        Vector3 horizontalDir)
     {
         float elapsed = 0f;
         float currentUpward = upwardForce;
@@ -59,14 +97,20 @@ public class MushroomKnockback : MonoBehaviour
             float dt = Time.deltaTime;
             elapsed += dt;
 
-            // Smoothly fade out the horizontal push over the duration
             float progress = elapsed / pushDuration;
-            float currentHorizontal = Mathf.Lerp(knockbackForce, 0f, progress);
 
-            // Apply gravity to the upward pop so it arcs naturally
+            float currentHorizontal = Mathf.Lerp(
+                knockbackForce,
+                0f,
+                progress
+            );
+
             currentUpward += Physics.gravity.y * dt;
 
-            Vector3 velocity = (horizontalDir * currentHorizontal) + (Vector3.up * currentUpward);
+            Vector3 velocity =
+                horizontalDir * currentHorizontal +
+                Vector3.up * currentUpward;
+
             controller.Move(velocity * dt);
 
             yield return null;

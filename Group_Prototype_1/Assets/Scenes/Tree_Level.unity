@@ -4624,6 +4624,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: d27e4599fbe184d9ba150e4dde976e36, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &65957653
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16371,6 +16376,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 265233788}
   m_Mesh: {fileID: 91465564}
+--- !u!82 &265725861 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+  m_PrefabInstance: {fileID: 2018363260}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &267018967
 GameObject:
   m_ObjectHideFlags: 0
@@ -20901,6 +20911,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: d27e4599fbe184d9ba150e4dde976e36, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &344175996
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22030,6 +22045,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: eef4c2d17de0d3c009a7c72055dd61d8, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &356999975
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -31678,6 +31698,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: d27e4599fbe184d9ba150e4dde976e36, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &516045666
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -41327,6 +41352,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: eef4c2d17de0d3c009a7c72055dd61d8, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &669084800
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -53399,6 +53429,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 870522280}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!82 &870921562 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+  m_PrefabInstance: {fileID: 2018363260}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &872247342
 GameObject:
   m_ObjectHideFlags: 0
@@ -64979,6 +65014,55 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1067148349}
   m_Mesh: {fileID: 91465564}
+--- !u!1 &1067175056
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1067175058}
+  - component: {fileID: 1067175057}
+  m_Layer: 0
+  m_Name: BoulderAudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1067175057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067175056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56c221d2560884eccbe60cfa321d7029, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoulderAudioInstaller
+  rollingSound: {fileID: 8300000, guid: cafdfd075c575482d8c186fe57385300, type: 3}
+  impactSound: {fileID: 0}
+  rollingVolume: 0.304
+  impactVolume: 0.7
+  scanInterval: 0.5
+--- !u!4 &1067175058
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067175056}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.32144, y: 6.52501, z: 9.32144}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1072793868
 GameObject:
   m_ObjectHideFlags: 0
@@ -75352,6 +75436,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: eef4c2d17de0d3c009a7c72055dd61d8, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &1224673120
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -83488,6 +83577,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: cb2450c71486b8f3d36ce2dd1c51c6ff, type: 2}
   pressedMaterial: {fileID: 2100000, guid: d27e4599fbe184d9ba150e4dde976e36, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 0}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &1370136715
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -105700,6 +105794,11 @@ MonoBehaviour:
   idleMaterial: {fileID: 2100000, guid: 0f41ddaabfda3b893bef124b7f5f50c4, type: 2}
   pressedMaterial: {fileID: 2100000, guid: d27e4599fbe184d9ba150e4dde976e36, type: 2}
   pressDepth: 0.22
+  buttonClickSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  countdownSound: {fileID: 8300000, guid: 268ddd2bd6ef14f788a32717a93054ac, type: 3}
+  clickVolume: 0.6
+  countdownVolume: 0.4
+  playCountdown: 0
 --- !u!65 &1764397595
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -111289,11 +111388,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeRotationSound
   treeRotator: {fileID: 0}
-  rotationSound: {fileID: 8300000, guid: f547a55f006f1463fba7e4103c52c746, type: 3}
-  volume: 0.45
-  minRotationSpeed: 0.1
+  rotationSound: {fileID: 8300000, guid: 31f155250be3e4be3b17d025529074aa, type: 3}
+  volume: 0.341
+  minRotationSpeed: 2
   maxRotationSpeed: 100
-  normalPitch: 1
+  normalPitch: 0.43
   changePitchWithSpeed: 0
 --- !u!1 &1901640228
 GameObject:
@@ -117514,15 +117613,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -20.54412
+      value: -0.4
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -14.38088
+      value: 18.4
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -20.54412
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -117556,6 +117655,14 @@ PrefabInstance:
       propertyPath: hoverSpeed
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: attackAudio
+      value: 
+      objectReference: {fileID: 265725861}
+    - target: {fileID: 11400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: flyingAudio
+      value: 
+      objectReference: {fileID: 870921562}
     - target: {fileID: 11400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: hoverHeight
       value: 1
@@ -117599,6 +117706,62 @@ PrefabInstance:
     - target: {fileID: 11400000, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
       propertyPath: attackSurfaceClearance
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: m_Volume
+      value: 0.787
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 76b096f98235148ed9ba1c10e587a2e4, type: 3}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: MaxDistance
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: MinDistance
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985444445948181973, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: Loop
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: m_Volume
+      value: 0.352
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: eae114412ed004587b50017d0fe62ffe, type: 3}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: MaxDistance
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: MinDistance
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8929832681062203898, guid: b08746e4f2f44d069157ed81ab81ed3d, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -127204,3 +127367,4 @@ SceneRoots:
   - {fileID: 1900000002}
   - {fileID: 687150749}
   - {fileID: 2018363260}
+  - {fileID: 1067175058}

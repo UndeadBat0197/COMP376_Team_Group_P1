@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -41,6 +40,10 @@ public class BatEnemy : MonoBehaviour
     [Header("Visual")]
     public float bodySize = 1.2f;
     public Transform visual;
+
+    [Header("Audio")]
+    public AudioSource flyingAudio;
+    public AudioSource attackAudio;
 
     enum BatState
     {
@@ -155,6 +158,18 @@ public class BatEnemy : MonoBehaviour
         transform.position = PatrolPoint();
 
         ScheduleAttack();
+        StartFlyingAudio();
+    }
+
+    void StartFlyingAudio()
+    {
+        if (flyingAudio && flyingAudio.clip)
+        {
+            flyingAudio.loop = true;
+
+            if (!flyingAudio.isPlaying)
+                flyingAudio.Play();
+        }
     }
 
     Vector3 Center()
@@ -392,7 +407,6 @@ public class BatEnemy : MonoBehaviour
             initialAngleDegrees
             + t * 360f * loopsPerTraversal;
 
-        // FIX: No bodySize-based minimum height.
         float clearance =
             Mathf.Max(0.05f, spawnHeight);
 
@@ -515,6 +529,12 @@ public class BatEnemy : MonoBehaviour
         );
 
         attackTime = 0f;
+
+        // Play attack sound once when the bat starts diving.
+        if (attackAudio && attackAudio.clip)
+        {
+            attackAudio.PlayOneShot(attackAudio.clip);
+        }
     }
 
     bool HitPlayer(Vector3 a, Vector3 b)
@@ -708,7 +728,6 @@ public class BatEnemy : MonoBehaviour
             {
                 Vector3 before = transform.position;
 
-                // FIX: Use spawnHeight for return altitude.
                 float safeRadius =
                     outerRadius
                     + Mathf.Max(0.05f, spawnHeight);
@@ -792,7 +811,7 @@ public class BatEnemy : MonoBehaviour
             detectionRange
         );
 
-        if (Application.isPlaying)
+        if (Application.isPlaying && cylinderPivot)
         {
             Gizmos.color = Color.cyan;
 

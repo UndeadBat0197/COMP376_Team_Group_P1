@@ -833,6 +833,8 @@ public class TreeLevelBuilder : MonoBehaviour
         {
             button.returnAfterSeconds = timedDoorSeconds;
             button.pressedMaterial = buttonPressedMat;
+
+            button.playCountdown = true;
         }
         else
         {

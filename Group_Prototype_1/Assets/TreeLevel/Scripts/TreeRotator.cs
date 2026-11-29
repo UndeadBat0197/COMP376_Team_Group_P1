@@ -63,6 +63,15 @@ public class TreeRotator : MonoBehaviour
 
     public float CurrentAngle { get { return currentAngle; } }
     public float TargetAngle { get { return targetAngle; } }
+    public bool IsTimedHoldActive
+{
+    get { return trapActive && !IsTurning; }
+}
+
+public float TimedHoldRemaining
+{
+    get { return Mathf.Max(0f, trapHoldLeft); }
+}
 
     // Exposed for SlidingHoleCover, so it can recognize interrupted turns.
     public bool IsKeyboardHalfTurnActive { get { return keyboardTurnActive; } }

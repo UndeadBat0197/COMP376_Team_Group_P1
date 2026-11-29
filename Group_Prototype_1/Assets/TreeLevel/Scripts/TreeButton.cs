@@ -1,28 +1,14 @@
 using UnityEngine;
 
-/// <summary>
-/// A big floor button. Stepping on it turns the tree a quarter turn,
-/// bringing the lane on the right (positive turnDegrees) or on the left
-/// (negative) down to the floor.
-///
-/// If returnAfterSeconds is above zero the tree turns back by itself
-/// after that long. That is used two ways in the level:
-///  - a short time for wrong buttons, which swing thorns under the player;
-///  - a longer time for "timed doors", where the player has to run to the
-///    doorway before the tree turns back.
-/// </summary>
 [RequireComponent(typeof(Collider))]
 public class TreeButton : MonoBehaviour
 {
-    [Tooltip("How far this button turns the tree. Positive brings the " +
-             "lane on the player's right down to the floor.")]
+    [Tooltip("How far this button turns the tree.")]
     public float turnDegrees = 90f;
 
-    [Tooltip("0 = the tree stays turned. Above 0 = it turns back by " +
-             "itself after this many seconds.")]
+    [Tooltip("0 = stays turned. Above 0 = timed return.")]
     public float returnAfterSeconds = 0f;
 
-    [Tooltip("Found automatically in the parents if left empty.")]
     public TreeRotator rotator;
 
     [Header("Visuals (optional)")]
@@ -31,6 +17,24 @@ public class TreeButton : MonoBehaviour
     public Material idleMaterial;
     public Material pressedMaterial;
     public float pressDepth = 0.22f;
+
+    [Header("Audio")]
+    public AudioClip buttonClickSound;
+    public AudioClip countdownSound;
+
+    [Range(0f, 1f)]
+    public float clickVolume = 0.6f;
+
+    [Range(0f, 1f)]
+    public float countdownVolume = 0.4f;
+
+    public bool playCountdown = false;
+
+    private AudioSource clickSource;
+    private AudioSource countdownSource;
+
+    private int lastCountdownSecond = -1;
+    private bool countdownArmed;
 
     private Vector3 capRestPosition;
     private bool showingPressed;
@@ -50,15 +54,64 @@ public class TreeButton : MonoBehaviour
             capRestPosition = cap.localPosition;
     }
 
-    // Down while the tree is at (or heading for) the angle this
-    // button sent it to.
+    void Start()
+    {
+        if (cap != null)
+            capRestPosition = cap.localPosition;
+
+        SetupAudio();
+    }
+
+    void SetupAudio()
+    {
+        if (buttonClickSound == null)
+        {
+            buttonClickSound =
+                Resources.Load<AudioClip>("Audio/ButtonClick");
+        }
+
+        if (countdownSound == null)
+        {
+            countdownSound =
+                Resources.Load<AudioClip>("Audio/CountdownTick");
+        }
+
+        // Automatically create a 3D source for button clicks.
+        clickSource = gameObject.AddComponent<AudioSource>();
+
+        clickSource.playOnAwake = false;
+        clickSource.loop = false;
+        clickSource.spatialBlend = 1f;
+        clickSource.dopplerLevel = 0f;
+
+        clickSource.rolloffMode = AudioRolloffMode.Linear;
+        clickSource.minDistance = 3f;
+        clickSource.maxDistance = 25f;
+
+        // Countdown stays audible when the player runs away.
+        countdownSource = gameObject.AddComponent<AudioSource>();
+
+        countdownSource.playOnAwake = false;
+        countdownSource.loop = false;
+        countdownSource.spatialBlend = 0f;
+
+        // Also recognize existing blue buttons in saved scenes.
+        if (idleMaterial != null &&
+            idleMaterial.name.Contains("Tree_ButtonTimed"))
+        {
+            playCountdown = true;
+        }
+    }
+
     bool IsPressed
     {
         get
         {
             return hasBeenPressed &&
                    rotator != null &&
-                   Mathf.Abs(rotator.TargetAngle - pressedTargetAngle) < 0.5f;
+                   Mathf.Abs(
+                       rotator.TargetAngle - pressedTargetAngle
+                   ) < 0.5f;
         }
     }
 
@@ -74,8 +127,6 @@ public class TreeButton : MonoBehaviour
 
     void TryPress(Collider other)
     {
-        // Busy: buttons on other lanes sweep past the player while the
-        // tree turns, and must not go off.
         if (rotator == null || rotator.Busy || IsPressed)
             return;
 
@@ -85,40 +136,131 @@ public class TreeButton : MonoBehaviour
         if (player == null || !player.CompareTag("Player"))
             return;
 
-        // Bringing the lane on the right down means turning the trunk
-        // the other way.
         float target = rotator.TargetAngle - turnDegrees;
 
         if (returnAfterSeconds > 0f)
-            rotator.TurnAndReturn(target, returnAfterSeconds);
+        {
+            rotator.TurnAndReturn(
+                target,
+                returnAfterSeconds
+            );
+        }
         else
+        {
             rotator.RotateTo(target);
+        }
 
         pressedTargetAngle = target;
         hasBeenPressed = true;
+
+        countdownArmed =
+            playCountdown && returnAfterSeconds > 0f;
+
+        lastCountdownSecond = -1;
     }
 
     void Update()
     {
         bool pressed = IsPressed;
 
+        // Original button movement.
         if (cap != null)
         {
             Vector3 goal = capRestPosition;
+
             if (pressed)
                 goal += Vector3.down * pressDepth;
 
             cap.localPosition = Vector3.MoveTowards(
-                cap.localPosition, goal, Time.deltaTime * 1.5f);
+                cap.localPosition,
+                goal,
+                Time.deltaTime * 1.5f
+            );
         }
 
-        if (pressed != showingPressed && capRenderer != null)
+        // Play sound whenever the button changes state.
+        if (pressed != showingPressed)
         {
-            Material next = pressed ? pressedMaterial : idleMaterial;
-            if (next != null)
-                capRenderer.sharedMaterial = next;
+            PlayClickSound();
+
+            if (capRenderer != null)
+            {
+                Material next =
+                    pressed ? pressedMaterial : idleMaterial;
+
+                if (next != null)
+                    capRenderer.sharedMaterial = next;
+            }
+
+            if (!pressed)
+            {
+                StopCountdown();
+            }
         }
 
         showingPressed = pressed;
+
+        UpdateCountdown(pressed);
+    }
+
+    void PlayClickSound()
+    {
+        if (clickSource != null && buttonClickSound != null)
+        {
+            clickSource.PlayOneShot(
+                buttonClickSound,
+                clickVolume
+            );
+        }
+    }
+
+   void UpdateCountdown(bool pressed)
+{
+    bool shouldPlay =
+        countdownArmed &&
+        pressed &&
+        rotator != null &&
+        rotator.IsTimedHoldActive &&
+        rotator.TimedHoldRemaining > 0f &&
+        Time.timeScale > 0f;
+
+    if (countdownSource == null || countdownSound == null)
+        return;
+
+    if (shouldPlay)
+    {
+        if (!countdownSource.isPlaying)
+        {
+            countdownSource.clip = countdownSound;
+            countdownSource.loop = true;
+            countdownSource.volume = countdownVolume;
+            countdownSource.pitch = 1f;
+            countdownSource.Play();
+        }
+    }
+    else
+    {
+        if (countdownSource.isPlaying)
+        {
+            countdownSource.Stop();
+        }
+    }
+}
+
+    void StopCountdown()
+    {
+        countdownArmed = false;
+        lastCountdownSecond = -1;
+
+        if (countdownSource != null)
+            countdownSource.Stop();
+    }
+
+    void OnDisable()
+    {
+        StopCountdown();
+
+        if (clickSource != null)
+            clickSource.Stop();
     }
 }
