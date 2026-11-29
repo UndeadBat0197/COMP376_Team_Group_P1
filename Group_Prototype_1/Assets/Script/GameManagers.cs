@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
 
     private GameObject startMenu;
     private GameObject pauseMenu;
+    private PauseMenuView pauseView;
     private GameObject winRestartButton;
 
     private bool gameStarted = false;
@@ -37,8 +38,9 @@ public class GameManager : MonoBehaviour
     {
         Instance = this;
 
-        // Always restore normal time when the scene loads.
+        // Always restore normal time (and sound) when the scene loads.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
     }
 
     void Start()
@@ -128,12 +130,71 @@ public class GameManager : MonoBehaviour
         {
             if (gamePaused)
             {
-                ResumeGame();
+                // Esc on the Controls page goes back instead of resuming.
+                if (pauseView == null || !pauseView.HandleBack())
+                    ResumeGame();
             }
             else
             {
                 PauseGame();
             }
+        }
+    }
+
+    // =========================================
+    // Text shown in the menus
+    // =========================================
+
+    /// <summary>What the player has to do in this level (one line).</summary>
+    public string ObjectiveText
+    {
+        get
+        {
+            if (isAcornPlatformer)
+                return "Collect all acorns and reach the finish";
+            if (isThornReconstruction)
+                return "Collect the acorns and reconnect the trunks";
+            if (hasGoal)
+                return "Find your way through the tree to the acorn";
+            return totalApples > 0 ? "Collect all the apples" : "";
+        }
+    }
+
+    /// <summary>Short progress line, e.g. "Apples 2 / 5". Empty if none.</summary>
+    public string ProgressText
+    {
+        get
+        {
+            if (isAcornPlatformer)
+            {
+                int remaining = Mathf.Max(0, totalApples - applesCollected);
+                return remaining == 0
+                    ? "All acorns found"
+                    : remaining + (remaining == 1 ? " acorn left" : " acorns left");
+            }
+
+            if (totalApples > 0 && !isThornReconstruction)
+                return "Apples  " + applesCollected + " / " + totalApples;
+
+            return "";
+        }
+    }
+
+    /// <summary>"Key - action" lines, one per line.</summary>
+    public string ControlsText
+    {
+        get
+        {
+            return
+                "WASD - Move\n" +
+                (isAcornPlatformer
+                    ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                    : isThornReconstruction
+                    ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
+                    : hasGoal
+                    ? "Space - Jump\nStep on buttons to turn the tree\n"
+                    : "Q / E - Rotate\n") +
+                "ESC - Pause";
         }
     }
 
@@ -303,6 +364,7 @@ public class GameManager : MonoBehaviour
 
         // Start/resume gameplay.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         // Lock mouse for gameplay.
         Cursor.lockState = CursorLockMode.Locked;
@@ -341,8 +403,10 @@ public class GameManager : MonoBehaviour
 
         pauseMenu.SetActive(true);
 
-        // Freeze the game.
+        // Freeze the game, and its sounds (footsteps, saws...).
+        // Menu clicks ignore this pause.
         Time.timeScale = 0f;
+        AudioListener.pause = true;
 
         // Release mouse for buttons.
         Cursor.lockState = CursorLockMode.None;
@@ -357,6 +421,7 @@ public class GameManager : MonoBehaviour
 
         // Resume the game.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         // Lock mouse again.
         Cursor.lockState = CursorLockMode.Locked;
@@ -373,8 +438,9 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt("SkipStartMenu", 1);
         PlayerPrefs.Save();
 
-        // Restore time before reloading.
+        // Restore time and sound before reloading.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -624,16 +690,7 @@ public class GameManager : MonoBehaviour
         instructionsText.color =
             Color.white;
 
-        instructionsText.text =
-            "WASD - Move\n" +
-            (isAcornPlatformer
-                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
-                : isThornReconstruction
-                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
-                : hasGoal
-                ? "Space - Jump\nStep on buttons to turn the tree\n"
-                : "Q / E - Rotate\n") +
-            "ESC - Pause";
+        instructionsText.text = ControlsText;
 
         RectTransform instructionsRect =
             instructionsText.rectTransform;
@@ -723,170 +780,11 @@ public class GameManager : MonoBehaviour
 
 
         // =====================================
-        // PAUSE MENU
+        // PAUSE MENU (built by PauseMenuView, starts hidden)
         // =====================================
 
-        pauseMenu =
-            new GameObject("Pause Menu");
-
-        pauseMenu.transform.SetParent(
-            canvasObject.transform,
-            false
-        );
-
-        RectTransform menuRect =
-            pauseMenu.AddComponent<RectTransform>();
-
-        menuRect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-
-        menuRect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-
-        menuRect.pivot =
-            new Vector2(0.5f, 0.5f);
-
-        menuRect.anchoredPosition =
-            Vector2.zero;
-
-        menuRect.sizeDelta =
-            new Vector2(500, 500);
-
-
-        // =====================================
-        // PAUSED Text
-        // =====================================
-
-        GameObject pausedTextObject =
-            new GameObject("Paused Text");
-
-        pausedTextObject.transform.SetParent(
-            pauseMenu.transform,
-            false
-        );
-
-        Text pausedText =
-            pausedTextObject.AddComponent<Text>();
-
-        pausedText.font =
-            Resources.GetBuiltinResource<Font>(
-                "LegacyRuntime.ttf"
-            );
-
-        pausedText.fontSize = 60;
-
-        pausedText.alignment =
-            TextAnchor.MiddleCenter;
-
-        pausedText.color =
-            Color.white;
-
-        pausedText.text =
-            "PAUSED";
-
-        RectTransform pausedRect =
-            pausedText.rectTransform;
-
-        pausedRect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-
-        pausedRect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-
-        pausedRect.pivot =
-            new Vector2(0.5f, 0.5f);
-
-        pausedRect.anchoredPosition =
-            new Vector2(0, 160);
-
-        pausedRect.sizeDelta =
-            new Vector2(400, 80);
-
-
-        // =====================================
-        // Pause Menu Instructions
-        // =====================================
-
-        GameObject pauseInstructionsObject =
-            new GameObject("Pause Instructions");
-
-        pauseInstructionsObject.transform.SetParent(
-            pauseMenu.transform,
-            false
-        );
-
-        Text pauseInstructionsText =
-            pauseInstructionsObject.AddComponent<Text>();
-
-        pauseInstructionsText.font =
-            Resources.GetBuiltinResource<Font>(
-                "LegacyRuntime.ttf"
-            );
-
-        pauseInstructionsText.fontSize = 26;
-
-        pauseInstructionsText.alignment =
-            TextAnchor.MiddleCenter;
-
-        pauseInstructionsText.color =
-            Color.white;
-
-        pauseInstructionsText.text =
-            "WASD - Move\n" +
-            (isAcornPlatformer
-                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
-                : isThornReconstruction
-                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
-                : hasGoal
-                ? "Space - Jump\nStep on buttons to turn the tree\n"
-                : "Q / E - Rotate\n") +
-            "ESC - Pause";
-
-        RectTransform pauseInstructionsRect =
-            pauseInstructionsText.rectTransform;
-
-        pauseInstructionsRect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-
-        pauseInstructionsRect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-
-        pauseInstructionsRect.pivot =
-            new Vector2(0.5f, 0.5f);
-
-        pauseInstructionsRect.anchoredPosition =
-            new Vector2(0, 30);
-
-        pauseInstructionsRect.sizeDelta =
-            new Vector2(560, 170);
-
-
-        // =====================================
-        // Resume Button
-        // =====================================
-
-        CreateButton(
-            pauseMenu.transform,
-            "Resume",
-            new Vector2(0, -80),
-            ResumeGame
-        );
-
-
-        // =====================================
-        // Restart Button
-        // =====================================
-
-        CreateButton(
-            pauseMenu.transform,
-            "Restart",
-            new Vector2(0, -160),
-            RestartGame
-        );
-
-
-        // Pause menu starts hidden.
-        pauseMenu.SetActive(false);
+        pauseView = PauseMenuView.Create(canvasObject.transform, this);
+        pauseMenu = pauseView.gameObject;
     }
 
 
@@ -900,96 +798,15 @@ public class GameManager : MonoBehaviour
         Vector2 position,
         UnityEngine.Events.UnityAction action)
     {
-        GameObject buttonObject =
-            new GameObject(
-                buttonText + " Button"
-            );
+        // Same rounded, animated buttons as the main menu.
+        // Named "<text> Button" like before, so other scripts still
+        // find them (InGameMenuExtras looks for "Restart Button").
+        bool primary =
+            buttonText == "Start Game" ||
+            buttonText == "Continue" ||
+            buttonText == "Restart";
 
-        buttonObject.transform.SetParent(
-            parent,
-            false
-        );
-
-        Image image =
-            buttonObject.AddComponent<Image>();
-
-        image.color =
-            Color.white;
-
-        Button button =
-            buttonObject.AddComponent<Button>();
-
-        button.onClick.AddListener(action);
-
-
-        // Button position and size.
-        RectTransform rect =
-            buttonObject.GetComponent<RectTransform>();
-
-        rect.anchorMin =
-            new Vector2(0.5f, 0.5f);
-
-        rect.anchorMax =
-            new Vector2(0.5f, 0.5f);
-
-        rect.pivot =
-            new Vector2(0.5f, 0.5f);
-
-        rect.anchoredPosition =
-            position;
-
-        rect.sizeDelta =
-            new Vector2(250, 60);
-
-
-        // =====================================
-        // Button Text
-        // =====================================
-
-        GameObject textObject =
-            new GameObject("Text");
-
-        textObject.transform.SetParent(
-            buttonObject.transform,
-            false
-        );
-
-        Text text =
-            textObject.AddComponent<Text>();
-
-        text.font =
-            Resources.GetBuiltinResource<Font>(
-                "LegacyRuntime.ttf"
-            );
-
-        text.fontSize = 30;
-
-        text.alignment =
-            TextAnchor.MiddleCenter;
-
-        text.color =
-            Color.black;
-
-        text.text =
-            buttonText;
-
-
-        // Make text fill the button.
-        RectTransform textRect =
-            text.rectTransform;
-
-        textRect.anchorMin =
-            Vector2.zero;
-
-        textRect.anchorMax =
-            Vector2.one;
-
-        textRect.offsetMin =
-            Vector2.zero;
-
-        textRect.offsetMax =
-            Vector2.zero;
-
-        return buttonObject;
+        return GameUIStyle.MakeCenteredButton(
+            parent, buttonText, position, action, primary);
     }
 }

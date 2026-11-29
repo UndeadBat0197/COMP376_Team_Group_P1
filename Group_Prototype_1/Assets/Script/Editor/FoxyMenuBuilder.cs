@@ -101,8 +101,8 @@ public static class FoxyMenuBuilder
             modelYaw = 90f,
             walkAnimSpeed = 1.5f,
             runAnimSpeed = 2.5f,
-            moveSpeed = 7.5f,
-            runSpeed = 11f,
+            moveSpeed = 6.5f,
+            runSpeed = 9.5f,
             materialColors = new[]
             {
                 "Grey", "#55525E",

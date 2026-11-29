@@ -108,6 +108,34 @@ public class ThirdPersonMovement : MonoBehaviour
     private bool hasJumpParam;
 
     // =====================================
+    // STATE FOR ANIMATION SCRIPTS
+    // (ProceduralCharacterAnimator reads these, so every character
+    // reacts to exactly the same grounded / jump state as the fox.)
+    // =====================================
+
+    /// <summary>On the ground, with the same short grace period the
+    /// fox's animator uses, so small bumps do not count as jumps.</summary>
+    public bool IsGroundedForAnimation { get; private set; } = true;
+
+    /// <summary>Time.time of the last jump (-10 if none yet).</summary>
+    public float LastJumpTime { get; private set; } = -10f;
+
+    /// <summary>Horizontal speed the player is moving at.</summary>
+    public float PlanarSpeed
+    {
+        get { return planarVelocity.magnitude; }
+    }
+
+    /// <summary>Up / down speed (negative when falling).</summary>
+    public float VerticalSpeed
+    {
+        get { return verticalVelocity; }
+    }
+
+    /// <summary>0 = still, 0.5 = walking, 1 = running.</summary>
+    public float MoveAmount01 { get; private set; }
+
+    // =====================================
     // START
     // =====================================
 
@@ -256,8 +284,13 @@ public class ThirdPersonMovement : MonoBehaviour
 
         float dt = Time.deltaTime;
 
+        // Paused / won / dead (time frozen): do not leave the looping
+        // footstep sound running.
         if (dt <= 0f)
+        {
+            StopFootsteps();
             return;
+        }
 
         // =====================================
         // 1. GROUND DETECTION
@@ -406,6 +439,7 @@ public class ThirdPersonMovement : MonoBehaviour
                 lastJumpPressedTime = -10f;
 
                 jumpedThisFrame = true;
+                LastJumpTime = Time.time;
                 grounded = false;
 
                 // Stop walking sound before jumping
@@ -631,9 +665,6 @@ public class ThirdPersonMovement : MonoBehaviour
         float dt,
         bool jumpedThisFrame)
     {
-        if (foxAnimator == null)
-            return;
-
         float planarSpeed =
             planarVelocity.magnitude;
 
@@ -656,22 +687,36 @@ public class ThirdPersonMovement : MonoBehaviour
                 (runSpeed - speed);
         }
 
+        animationSpeed = Mathf.Clamp01(animationSpeed);
+
+        bool animGrounded =
+            !jumpedSinceGrounded &&
+            Time.time - lastGroundedTime
+                <= 0.15f;
+
+        MoveAmount01 = animationSpeed;
+        IsGroundedForAnimation = animGrounded;
+
+        if (foxAnimator == null)
+            return;
+
         if (hasSpeedParam)
         {
+            // A character with no in-air animation (no isGrounded
+            // parameter, e.g. the cat) would keep running its legs in
+            // mid-air. Settle it into its idle pose instead; the
+            // procedural stretch / tilt does the rest of the jump.
+            bool holdIdle = !hasGroundedParam && !animGrounded;
+
             foxAnimator.SetFloat(
                 SpeedParam,
-                Mathf.Clamp01(animationSpeed),
-                0.08f,
+                holdIdle ? 0f : animationSpeed,
+                holdIdle ? 0.05f : 0.08f,
                 dt);
         }
 
         if (hasGroundedParam)
         {
-            bool animGrounded =
-                !jumpedSinceGrounded &&
-                Time.time - lastGroundedTime
-                    <= 0.15f;
-
             foxAnimator.SetBool(
                 GroundedParam,
                 animGrounded);

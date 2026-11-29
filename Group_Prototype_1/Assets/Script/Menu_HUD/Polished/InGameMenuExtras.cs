@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
+using TMPro;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -8,6 +10,8 @@ using UnityEngine.UI;
 /// Adds the missing ways out of a level, without changing GameManager:
 ///
 ///  - Pause menu (Esc):  "Main Menu" and "Quit" under Resume / Restart
+///                       (only for an old-style pause menu; PauseMenuView
+///                       already has them)
 ///  - Win screen:        "Main Menu" and "Quit" under Restart
 ///  - Death screen:      "Try Again", "Main Menu", "Quit" when the
 ///                       player's health runs out or it falls off
@@ -92,7 +96,11 @@ public class InGameMenuExtras : MonoBehaviour
         if (pause != null)
         {
             pauseMenu = pause.gameObject;
+        }
 
+        // The styled pause menu (PauseMenuView) already has these.
+        if (pause != null && pause.GetComponent<PauseMenuView>() == null)
+        {
             if (pause.Find("Main Menu Button") == null)
             {
                 CreateButton(pause, "Main Menu",
@@ -223,6 +231,11 @@ public class InGameMenuExtras : MonoBehaviour
         deathScreen.SetActive(true);
         deathScreen.transform.SetAsLastSibling();
 
+        // Focus "Try Again" so Enter / a gamepad works straight away.
+        Transform retry = deathScreen.transform.Find("Try Again Button");
+        if (retry != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(retry.gameObject);
+
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -253,46 +266,46 @@ public class InGameMenuExtras : MonoBehaviour
 
     void BuildDeathScreen(Transform canvas)
     {
-        deathScreen = new GameObject("Death Screen");
+        deathScreen = new GameObject("Death Screen", typeof(RectTransform));
         deathScreen.transform.SetParent(canvas, false);
 
+        RectTransform rect = (RectTransform)deathScreen.transform;
+        GameUIStyle.Stretch(rect);
+
+        // Dark red wash over the game, darker at the edges.
         Image dim = deathScreen.AddComponent<Image>();
-        dim.color = new Color(0.05f, 0.02f, 0.04f, 0.75f);
+        dim.color = new Color(0.10f, 0.02f, 0.03f, 0.72f);
 
-        RectTransform rect = deathScreen.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
+        RectTransform edges = GameUIStyle.Rect("Vignette", rect);
+        GameUIStyle.Stretch(edges);
+        Image vignette = edges.gameObject.AddComponent<Image>();
+        vignette.sprite = GameUIStyle.Vignette;
+        vignette.color = new Color(0f, 0f, 0f, 0.75f);
+        vignette.raycastTarget = false;
 
-        GameObject titleObject = new GameObject("Title");
-        titleObject.transform.SetParent(deathScreen.transform, false);
+        TextMeshProUGUI title = GameUIStyle.Label(
+            rect, "Title", "YOU DIED", 110f, GameUIStyle.Danger,
+            FontStyles.Bold);
+        title.characterSpacing = 16f;
+        GameUIStyle.Center(title.rectTransform,
+            new Vector2(0f, 170f), new Vector2(1000f, 140f));
 
-        Text title = titleObject.AddComponent<Text>();
-        title.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        title.fontSize = 90;
-        title.fontStyle = FontStyle.Bold;
-        title.alignment = TextAnchor.MiddleCenter;
-        title.color = new Color(1f, 0.35f, 0.3f, 1f);
-        title.text = "YOU DIED";
+        TextMeshProUGUI hint = GameUIStyle.Label(
+            rect, "Hint", "Shake it off and try again!", 30f,
+            GameUIStyle.Cream);
+        GameUIStyle.Center(hint.rectTransform,
+            new Vector2(0f, 90f), new Vector2(1000f, 44f));
 
-        RectTransform titleRect = title.rectTransform;
-        titleRect.anchorMin = new Vector2(0.5f, 0.5f);
-        titleRect.anchorMax = new Vector2(0.5f, 0.5f);
-        titleRect.pivot = new Vector2(0.5f, 0.5f);
-        titleRect.anchoredPosition = new Vector2(0f, 130f);
-        titleRect.sizeDelta = new Vector2(900f, 140f);
+        GameUIStyle.MakeCenteredButton(deathScreen.transform, "Try Again",
+            new Vector2(0f, -10f), TryAgain, true, 380f, 68f);
 
-        CreateButton(deathScreen.transform, "Try Again",
-            new Vector2(0f, 0f), TryAgain);
-
-        CreateButton(deathScreen.transform, "Main Menu",
-            new Vector2(0f, -80f), GoToMainMenu);
+        GameUIStyle.MakeCenteredButton(deathScreen.transform, "Main Menu",
+            new Vector2(0f, -92f), GoToMainMenu, false, 380f, 68f);
 
         if (CanQuit())
         {
-            CreateButton(deathScreen.transform, "Quit",
-                new Vector2(0f, -160f), QuitGame);
+            GameUIStyle.MakeCenteredButton(deathScreen.transform, "Quit",
+                new Vector2(0f, -174f), QuitGame, false, 380f, 68f);
         }
 
         deathScreen.SetActive(false);
@@ -304,79 +317,23 @@ public class InGameMenuExtras : MonoBehaviour
 
     void GoToMainMenu()
     {
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        if (!Application.CanStreamedLevelBeLoaded(MenuSceneName))
-        {
-            Debug.LogError(
-                "[Menu] '" + MenuSceneName + "' is not in the Build " +
-                "Settings scene list. Run Tools > Foxy Adventure > " +
-                "Build Polished Main Menu, or add it by hand.");
-            return;
-        }
-
-        SceneManager.LoadScene(MenuSceneName);
+        GameUIStyle.LoadMainMenu();
     }
 
     void QuitGame()
     {
-        Time.timeScale = 1f;
-
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        GameUIStyle.QuitGame();
     }
 
-    // Quitting does nothing in a browser build, so no button there.
     static bool CanQuit()
     {
-#if UNITY_WEBGL && !UNITY_EDITOR
-        return false;
-#else
-        return true;
-#endif
+        return GameUIStyle.CanQuit;
     }
 
     // Same look as the buttons GameManager makes.
     static GameObject CreateButton(
         Transform parent, string label, Vector2 position, UnityAction action)
     {
-        GameObject buttonObject = new GameObject(label + " Button");
-        buttonObject.transform.SetParent(parent, false);
-
-        Image image = buttonObject.AddComponent<Image>();
-        image.color = Color.white;
-
-        Button button = buttonObject.AddComponent<Button>();
-        button.onClick.AddListener(action);
-
-        RectTransform rect = buttonObject.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(250f, 60f);
-
-        GameObject textObject = new GameObject("Text");
-        textObject.transform.SetParent(buttonObject.transform, false);
-
-        Text text = textObject.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 30;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.black;
-        text.text = label;
-
-        RectTransform textRect = text.rectTransform;
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        return buttonObject;
+        return GameUIStyle.MakeCenteredButton(parent, label, position, action);
     }
 }

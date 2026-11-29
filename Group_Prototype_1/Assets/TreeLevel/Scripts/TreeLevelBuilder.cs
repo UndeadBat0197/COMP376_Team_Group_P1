@@ -51,8 +51,21 @@ public class TreeLevelBuilder : MonoBehaviour
     public GameObject fixedSawPrefab;
     public GameObject movingSawPrefab;
     public GameObject healthPotionPrefab;
-    [Tooltip("Flowers, rocks... scattered along the sides of each lane.")]
+    [Tooltip("Flowers and rocks for the little garden beds in each " +
+             "section (found by name: Pink / Yellow / Daisy / Rock).")]
     public GameObject[] decorationPrefabs;
+
+    // Which decoration layout the level in the scene was built with.
+    // When it is older than CurrentDecorationLayout, only the
+    // decorations are rebuilt, automatically, the next time the scene
+    // is opened or played, so nothing else in the level is touched.
+    // Scenes that never stored a value count as up to date, so the other
+    // levels built with this script are left alone; Tree_Level is marked
+    // as layout 1 (the old flowers-everywhere look) to get the new beds.
+    [HideInInspector]
+    public int decorationLayout = CurrentDecorationLayout;
+
+    const int CurrentDecorationLayout = 2;
 
     [Header("Puzzle timing")]
     [Tooltip("How long a wrong button keeps the thorns under the player.")]
@@ -69,6 +82,14 @@ public class TreeLevelBuilder : MonoBehaviour
     public bool autoBuildInEditor = true;
 
     const string PivotName = "Tree (turns with the buttons)";
+
+    static readonly string[] SectionNames =
+    {
+        "Section 1 - Landing",
+        "Section 2 - Door On The Ceiling",
+        "Section 3 - Timed Door",
+        "Section 4 - Acorn",
+    };
     const string FixedName = "World (does not turn)";
     const int SectionCount = 4;
 
@@ -104,6 +125,8 @@ public class TreeLevelBuilder : MonoBehaviour
 
         if (buildOnAwake && transform.Find(PivotName) == null)
             Build();
+        else if (decorationLayout < CurrentDecorationLayout)
+            RebuildDecorations();
     }
 
 #if UNITY_EDITOR
@@ -120,6 +143,24 @@ public class TreeLevelBuilder : MonoBehaviour
 
         if (autoBuildInEditor && transform.Find(PivotName) == null)
             UnityEditor.EditorApplication.delayCall += EditorAutoBuild;
+        else if (decorationLayout < CurrentDecorationLayout)
+            UnityEditor.EditorApplication.delayCall += EditorRedecorate;
+    }
+
+    void EditorRedecorate()
+    {
+        if (this == null || Application.isPlaying)
+            return;
+
+        if (decorationLayout >= CurrentDecorationLayout ||
+            transform.Find(PivotName) == null)
+            return;
+
+        RebuildDecorations();
+        MarkSceneChanged();
+        Debug.Log(
+            "[Tree Level] Decorations updated to the new tidier layout. " +
+            "Save the scene (Ctrl+S) to keep it.", this);
     }
 
     void EditorAutoBuild()
@@ -153,6 +194,49 @@ public class TreeLevelBuilder : MonoBehaviour
     {
         Clear();
         Build();
+
+#if UNITY_EDITOR
+        MarkSceneChanged();
+#endif
+    }
+
+    /// <summary>
+    /// Replaces only the "Decorations" folders of the four sections,
+    /// leaving everything else in the level as it is.
+    /// </summary>
+    [ContextMenu("Rebuild Decorations Only")]
+    public void RebuildDecorations()
+    {
+        pivot = transform.Find(PivotName);
+
+        if (pivot == null)
+            return;
+
+        LoadMaterials();
+
+        for (int section = 0; section < SectionCount; section++)
+        {
+            Transform folder = pivot.Find(SectionNames[section]);
+
+            if (folder == null)
+                continue;
+
+            Transform old = folder.Find("Decorations");
+
+            // Detach first, so the new folder is the only one found by
+            // name even while Destroy() is still pending (in Play mode).
+            if (old != null)
+            {
+                old.SetParent(null, false);
+                Remove(old);
+            }
+
+            group = Folder(folder, "Decorations");
+            DecorateSection(section);
+        }
+
+        group = null;
+        decorationLayout = CurrentDecorationLayout;
 
 #if UNITY_EDITOR
         MarkSceneChanged();
@@ -290,6 +374,7 @@ public class TreeLevelBuilder : MonoBehaviour
         BuildSection3();
 
         group = null;
+        decorationLayout = CurrentDecorationLayout;
     }
 
     void LoadMaterials()
@@ -966,7 +1051,7 @@ public class TreeLevelBuilder : MonoBehaviour
         collider.convex = true;
     }
 
-    void Mushroom(float laneDegrees, float z, float side, float size)
+    Transform Mushroom(float laneDegrees, float z, float side, float size)
     {
         Transform root = NewGroup(
             "Mushroom", laneDegrees + SideDegrees(side), z, 0f);
@@ -982,6 +1067,8 @@ public class TreeLevelBuilder : MonoBehaviour
             new Vector3(0f, 1.0f * size, 0f),
             new Vector3(1.3f * size, 0.7f * size, 1.3f * size),
             mushroomCapMat, false);
+
+        return root;
     }
 
     GameObject Spawn(
@@ -1033,53 +1120,185 @@ public class TreeLevelBuilder : MonoBehaviour
         }
     }
 
-    /// <summary>Scatters flowers/rocks along both sides of a lane.</summary>
-    void Decorate(int section, int laneIndex, int seed)
+    // ------------------------------------------------------------
+    // Decorations
+    //
+    // A few small, hand-placed garden beds per section instead of
+    // flowers scattered everywhere. They sit at the edges of the lane
+    // the player walks (by the solid end wall, at the section entry,
+    // or framing the acorn), away from buttons, thorns and doorways,
+    // so they never hide a hazard or hint at which door is real.
+    // ------------------------------------------------------------
+
+    enum Bed
     {
-        Random.State previous = Random.state;
-        Random.InitState(seed);
+        Garden,     // a rock with two flowers
+        Flowers,    // two flower clumps
+        Mushrooms,  // a big and a small mushroom
+        Rock,       // a rock with a tiny mushroom
+    }
 
-        float lane = Lane(section, laneIndex);
-        float start = SectionStart(section);
+    struct BedSpot
+    {
+        public int lane;     // 0 = entry lane, 1 right, 2 overhead, 3 left
+        public float z;      // from the section's start
+        public float side;   // sideways from the lane's centre line
+        public Bed bed;
 
-        for (int i = 0; i < 10; i++)
+        public BedSpot(int lane, float z, float side, Bed bed)
         {
-            float z = start + Random.Range(2f, sectionLength - 9f);
+            this.lane = lane;
+            this.z = z;
+            this.side = side;
+            this.bed = bed;
+        }
+    }
 
-            // Keep the middle of the lane clear.
-            float side = Random.Range(5.5f, 8.5f);
-            if (i % 2 == 0)
-                side = -side;
+    static readonly BedSpot[][] DecorationSpots =
+    {
+        // Section 1 - Landing: by the end wall (past the buttons),
+        // at the back of the landing and before the log.
+        new[]
+        {
+            new BedSpot(0, 24.1f, -5.6f, Bed.Garden),
+            new BedSpot(0, 24.3f,  5.9f, Bed.Flowers),
+            new BedSpot(0,  1.8f, -6.2f, Bed.Mushrooms),
+            new BedSpot(0, 11.0f,  6.3f, Bed.Rock),
+        },
 
-            bool placedPrefab = false;
+        // Section 2 - Door On The Ceiling: end wall of the entry lane,
+        // before the thorn slalom, and behind the left lane's buttons.
+        new[]
+        {
+            new BedSpot(0, 24.1f, -5.6f, Bed.Garden),
+            new BedSpot(0, 24.3f,  5.9f, Bed.Mushrooms),
+            new BedSpot(0,  1.5f,  5.8f, Bed.Flowers),
+            new BedSpot(3,  1.2f, -6.0f, Bed.Rock),
+        },
 
-            if (decorationPrefabs != null && decorationPrefabs.Length > 0)
-            {
-                GameObject prefab =
-                    decorationPrefabs[i % decorationPrefabs.Length];
+        // Section 3 - Timed Door: either side of the entry, before the
+        // buttons, and one at the start of the obstacle run.
+        new[]
+        {
+            new BedSpot(0,  1.4f, -6.0f, Bed.Garden),
+            new BedSpot(0,  1.4f,  6.0f, Bed.Flowers),
+            new BedSpot(1,  6.5f,  6.2f, Bed.Mushrooms),
+        },
 
-                GameObject decoration = Spawn(
-                    prefab, "Decoration", lane, z, side, 0f,
-                    Random.Range(1.2f, 1.8f));
+        // Section 4 - Acorn: a bed either side of the acorn's stump,
+        // and one at the start.
+        new[]
+        {
+            new BedSpot(0, 20.5f, -6.2f, Bed.Garden),
+            new BedSpot(0, 21.5f,  6.2f, Bed.Flowers),
+            new BedSpot(0,  1.5f,  6.0f, Bed.Mushrooms),
+        },
+    };
 
-                if (decoration != null)
-                {
-                    // Decorations should never block the player.
-                    foreach (Collider c in
-                        decoration.GetComponentsInChildren<Collider>())
-                    {
-                        c.enabled = false;
-                    }
+    void DecorateSection(int section)
+    {
+        if (section < 0 || section >= DecorationSpots.Length)
+            return;
 
-                    placedPrefab = true;
-                }
-            }
+        Random.State previous = Random.state;
+        Random.InitState(101 + section * 17);
 
-            if (!placedPrefab || i % 3 == 0)
-                Mushroom(lane, z + 0.8f, side * 1.05f, Random.Range(0.7f, 1.4f));
+        BedSpot[] spots = DecorationSpots[section];
+
+        for (int i = 0; i < spots.Length; i++)
+        {
+            BedSpot spot = spots[i];
+
+            PlaceBed(
+                spot.bed, Lane(section, spot.lane),
+                SectionStart(section) + spot.z, spot.side,
+                // Mirror the bed on the other side of the lane, so
+                // both sides lean towards the middle.
+                spot.side < 0f ? 1f : -1f,
+                i);
         }
 
         Random.state = previous;
+    }
+
+    void PlaceBed(
+        Bed bed, float laneDegrees, float z, float side, float inward, int index)
+    {
+        GameObject flowerA = FindDecoration(index % 2 == 0 ? "Daisy" : "Pink");
+        GameObject flowerB = FindDecoration(index % 2 == 0 ? "Yellow" : "Daisy");
+        GameObject rock = FindDecoration("Rock");
+
+        switch (bed)
+        {
+            case Bed.Garden:
+                Decoration(rock, laneDegrees, z, side, 1.35f);
+                Decoration(flowerA, laneDegrees, z + 0.6f, side + 0.9f * inward, 1.25f);
+                Decoration(flowerB, laneDegrees, z - 0.7f, side + 0.6f * inward, 1.0f);
+                break;
+
+            case Bed.Flowers:
+                Decoration(flowerA, laneDegrees, z, side, 1.3f);
+                Decoration(flowerB, laneDegrees, z + 0.8f, side + 0.7f * inward, 1.0f);
+                break;
+
+            case Bed.Mushrooms:
+                Turn(Mushroom(laneDegrees, z, side, 1.0f));
+                Turn(Mushroom(laneDegrees, z + 0.7f, side + 0.7f * inward, 0.6f));
+                break;
+
+            case Bed.Rock:
+                Decoration(rock, laneDegrees, z, side, 1.5f);
+                Turn(Mushroom(laneDegrees, z + 0.6f, side + 0.8f * inward, 0.55f));
+                break;
+        }
+    }
+
+    /// <summary>One flower / rock prefab, or a mushroom if it is missing.</summary>
+    void Decoration(
+        GameObject prefab, float laneDegrees, float z, float side, float scale)
+    {
+        if (prefab == null)
+        {
+            Turn(Mushroom(laneDegrees, z, side, 0.5f + 0.3f * scale));
+            return;
+        }
+
+        GameObject decoration = Spawn(
+            prefab, "Decoration", laneDegrees, z, side, 0f, scale);
+
+        if (decoration == null)
+            return;
+
+        // Decorations should never block the player.
+        foreach (Collider c in decoration.GetComponentsInChildren<Collider>())
+            c.enabled = false;
+
+        Turn(decoration.transform);
+    }
+
+    /// <summary>Random turn around the object's own up axis.</summary>
+    static void Turn(Transform t)
+    {
+        if (t != null)
+            t.localRotation *= Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+    }
+
+    GameObject FindDecoration(string nameContains)
+    {
+        if (decorationPrefabs == null)
+            return null;
+
+        foreach (GameObject prefab in decorationPrefabs)
+        {
+            if (prefab != null &&
+                prefab.name.IndexOf(nameContains,
+                    System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return prefab;
+            }
+        }
+
+        return null;
     }
 
     // ------------------------------------------------------------
@@ -1090,7 +1309,7 @@ public class TreeLevelBuilder : MonoBehaviour
     // One turn to the right opens the way; left is the trap.
     void BuildSection0()
     {
-        Transform section = Folder(pivot, "Section 1 - Landing");
+        Transform section = Folder(pivot, SectionNames[0]);
         float z = SectionStart(0);
         float lane = Lane(0, 0);
 
@@ -1113,7 +1332,7 @@ public class TreeLevelBuilder : MonoBehaviour
         BuildWall(0, 1, new int[] { 3 });
 
         group = Folder(section, "Decorations");
-        Decorate(0, 0, 11);
+        DecorateSection(0);
     }
 
     // Section 2: the doorway is on the ceiling, so it takes two turns.
@@ -1125,7 +1344,7 @@ public class TreeLevelBuilder : MonoBehaviour
     //  - Door lane: cross the thorn field on stumps to the doorway.
     void BuildSection1()
     {
-        Transform section = Folder(pivot, "Section 2 - Door On The Ceiling");
+        Transform section = Folder(pivot, SectionNames[1]);
         float z = SectionStart(1);
 
         // --- entry lane
@@ -1190,7 +1409,7 @@ public class TreeLevelBuilder : MonoBehaviour
         BuildWall(1, 2, new int[] { 1, 3 });
 
         group = Folder(section, "Decorations");
-        Decorate(1, 0, 23);
+        DecorateSection(1);
     }
 
     // Section 3: a timed door. The blue button (right) brings the door
@@ -1199,7 +1418,7 @@ public class TreeLevelBuilder : MonoBehaviour
     // is covered in thorns. The left button is a trap.
     void BuildSection2()
     {
-        Transform section = Folder(pivot, "Section 3 - Timed Door");
+        Transform section = Folder(pivot, SectionNames[2]);
         float z = SectionStart(2);
 
         group = Folder(section, "Entry Lane - Buttons");
@@ -1236,13 +1455,13 @@ public class TreeLevelBuilder : MonoBehaviour
         BuildWall(2, 1, new int[] { 3 });
 
         group = Folder(section, "Decorations");
-        Decorate(2, 1, 37);
+        DecorateSection(2);
     }
 
     // Section 4: the last climb, and the acorn.
     void BuildSection3()
     {
-        Transform section = Folder(pivot, "Section 4 - Acorn");
+        Transform section = Folder(pivot, SectionNames[3]);
         float lane = Lane(3, 0);
         float z = SectionStart(3);
 
@@ -1264,7 +1483,7 @@ public class TreeLevelBuilder : MonoBehaviour
         BuildAcorn(lane, z + 21f, 3.0f + 2.2f);
 
         group = Folder(section, "Decorations");
-        Decorate(3, 0, 51);
+        DecorateSection(3);
     }
 
     void BuildAcorn(float laneDegrees, float z, float height)
