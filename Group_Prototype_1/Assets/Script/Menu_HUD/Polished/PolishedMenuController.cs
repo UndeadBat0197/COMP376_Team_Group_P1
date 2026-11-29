@@ -408,12 +408,15 @@ public class PolishedMenuController : MonoBehaviour
             fader.alpha = 1f;
         }
 
-        if (skipInLevelStartScreen)
-        {
-            // GameManager reads this flag and starts the level right away.
-            PlayerPrefs.SetInt("SkipStartMenu", 1);
-            PlayerPrefs.Save();
-        }
+        // Our story levels must show their introduction on menu entry.
+        string levelName = System.IO.Path.GetFileNameWithoutExtension(sceneName);
+        bool showStory = string.Equals(levelName, "Level-platformerFinal-narges", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(levelName, "Level-ThornFinal-narges", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(levelName, "Level-platformer", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(levelName, "Level-Thorn-Reconstruction", System.StringComparison.OrdinalIgnoreCase);
+
+        PlayerPrefs.SetInt("SkipStartMenu", skipInLevelStartScreen && !showStory ? 1 : 0);
+        PlayerPrefs.Save();
 
         SceneManager.LoadScene(sceneName);
     }
