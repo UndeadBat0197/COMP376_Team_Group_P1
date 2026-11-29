@@ -28,6 +28,7 @@ public class GameManager : MonoBehaviour
     // True when the scene has a GoalAcorn. Then reaching the acorn wins
     // the level and apples are only optional pickups.
     private bool hasGoal = false;
+    private bool isAcornPlatformer;
 
     void Awake()
     {
@@ -39,6 +40,11 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        isAcornPlatformer = string.Equals(
+            SceneManager.GetActiveScene().name,
+            "Level-platformer",
+            System.StringComparison.OrdinalIgnoreCase);
+
         // Automatically count all fruits in the current scene.
         totalApples =
             FindObjectsByType<Fruit>(FindObjectsSortMode.None).Length;
@@ -137,7 +143,7 @@ public class GameManager : MonoBehaviour
 
         UpdateAppleText();
 
-        if (!hasGoal && applesCollected >= totalApples)
+        if (!isAcornPlatformer && !hasGoal && applesCollected >= totalApples)
         {
             WinGame();
         }
@@ -146,7 +152,10 @@ public class GameManager : MonoBehaviour
     // Called by GoalAcorn when the player touches the acorn.
     public void ReachGoal()
     {
-        if (!gameStarted || gameWon)
+        if (!gameStarted || gameWon || gamePaused)
+            return;
+
+        if (isAcornPlatformer && applesCollected < totalApples)
             return;
 
         WinGame();
@@ -155,6 +164,15 @@ public class GameManager : MonoBehaviour
     void UpdateAppleText()
     {
         // Levels without apples do not show the counter.
+        if (isAcornPlatformer)
+        {
+            int remaining = Mathf.Max(0, totalApples - applesCollected);
+            appleText.text = remaining == 0
+                ? "0 acorns left"
+                : remaining + (remaining == 1 ? " acorn left" : " acorns left");
+            return;
+        }
+
         appleText.text = totalApples > 0
             ? "Apples: " + applesCollected + "/" + totalApples
             : "";
@@ -466,9 +484,9 @@ public class GameManager : MonoBehaviour
 
         titleText.color = Color.white;
 
-        titleText.text = hasGoal
-            ? "REACH THE ACORN!"
-            : "COLLECT ALL APPLES!";
+        titleText.text = isAcornPlatformer
+            ? "COLLECT ALL ACORNS!"
+            : hasGoal ? "REACH THE ACORN!" : "COLLECT ALL APPLES!";
 
         RectTransform titleRect =
             titleText.rectTransform;
@@ -519,7 +537,9 @@ public class GameManager : MonoBehaviour
 
         instructionsText.text =
             "WASD - Move\n" +
-            (hasGoal
+            (isAcornPlatformer
+                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +
             "ESC - Pause";
@@ -666,7 +686,9 @@ public class GameManager : MonoBehaviour
 
         pauseInstructionsText.text =
             "WASD - Move\n" +
-            (hasGoal
+            (isAcornPlatformer
+                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +
             "ESC - Pause";
