@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     private int totalApples;
 
     private Text appleText;
+    private GUIStyle acornCounterStyle;
     private Text winText;
 
     private GameObject startMenu;
@@ -28,6 +29,9 @@ public class GameManager : MonoBehaviour
     // True when the scene has a GoalAcorn. Then reaching the acorn wins
     // the level and apples are only optional pickups.
     private bool hasGoal = false;
+    private bool isAcornPlatformer;
+    private bool isThornReconstruction;
+    private bool endingInProgress;
 
     void Awake()
     {
@@ -39,6 +43,16 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        isAcornPlatformer = string.Equals(
+            SceneManager.GetActiveScene().name,
+            "Level-platformer",
+            System.StringComparison.OrdinalIgnoreCase);
+
+        isThornReconstruction = string.Equals(
+            SceneManager.GetActiveScene().name,
+            "Level-Thorn-Reconstruction",
+            System.StringComparison.OrdinalIgnoreCase);
+
         // Automatically count all fruits in the current scene.
         totalApples =
             FindObjectsByType<Fruit>(FindObjectsSortMode.None).Length;
@@ -66,6 +80,7 @@ public class GameManager : MonoBehaviour
 
         // Set initial apple counter.
         UpdateAppleText();
+        if (isAcornPlatformer || isThornReconstruction) appleText.gameObject.SetActive(false);
 
         // Check whether this scene load came from our RestartGame().
         if (PlayerPrefs.GetInt("SkipStartMenu", 0) == 1)
@@ -87,7 +102,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         // Do not run gameplay logic before Start Game is pressed.
-        if (!gameStarted)
+        if (!gameStarted || endingInProgress)
             return;
 
         // Respawn at the activated checkpoint
@@ -130,14 +145,14 @@ public class GameManager : MonoBehaviour
     {
         // Do not collect apples before starting,
         // while paused, or after winning.
-        if (!gameStarted || gamePaused || gameWon)
+        if (!gameStarted || gamePaused || gameWon || endingInProgress)
             return;
 
         applesCollected++;
 
         UpdateAppleText();
 
-        if (!hasGoal && applesCollected >= totalApples)
+        if (!isAcornPlatformer && !isThornReconstruction && !hasGoal && applesCollected >= totalApples)
         {
             WinGame();
         }
@@ -146,15 +161,107 @@ public class GameManager : MonoBehaviour
     // Called by GoalAcorn when the player touches the acorn.
     public void ReachGoal()
     {
-        if (!gameStarted || gameWon)
+        if (!gameStarted || gameWon || gamePaused || endingInProgress)
             return;
 
+        if (isAcornPlatformer && applesCollected < totalApples)
+            return;
+
+        if (isAcornPlatformer)
+        {
+            var bloom = FindFirstObjectByType<PlatformerBloomEnding>();
+            if (bloom != null && bloom.isActiveAndEnabled)
+            {
+                BeginPlatformerBloom(bloom);
+                return;
+            }
+        }
         WinGame();
+    }
+
+    void BeginPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        endingInProgress = true;
+        if (appleText != null) appleText.gameObject.SetActive(false);
+        StartCoroutine(PlayPlatformerBloom(bloom));
+    }
+
+    System.Collections.IEnumerator PlayPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        yield return bloom.PlayEnding();
+        endingInProgress = false;
+        WinGame();
+    }
+
+#if UNITY_EDITOR
+    public void PreviewPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        if (!isAcornPlatformer || !gameStarted || gamePaused || gameWon || endingInProgress)
+        {
+            Debug.LogWarning("Start or resume the platformer before previewing its ending.");
+            return;
+        }
+        BeginPlatformerBloom(bloom);
+    }
+#endif
+
+    void OnGUI()
+    {
+        if (!isAcornPlatformer || !gameStarted || gameWon || endingInProgress || gamePaused)
+            return;
+        if (Event.current.type != EventType.Repaint) return;
+        Matrix4x4 oldMatrix = GUI.matrix;
+        Color oldColor = GUI.color;
+        Color oldContent = GUI.contentColor;
+        int oldDepth = GUI.depth;
+        try
+        {
+            GUI.matrix = Matrix4x4.identity;
+            GUI.color = GUI.contentColor = Color.white;
+            GUI.depth = -100;
+            if (acornCounterStyle == null) acornCounterStyle = new GUIStyle(GUI.skin.label);
+            acornCounterStyle.fontSize = Mathf.Max(24, Mathf.RoundToInt(Screen.height * 0.052f));
+            acornCounterStyle.fontStyle = FontStyle.Bold;
+            acornCounterStyle.alignment = TextAnchor.MiddleRight;
+            acornCounterStyle.normal.textColor = Color.white;
+            acornCounterStyle.wordWrap = false;
+            int remaining = Mathf.Max(0, totalApples - applesCollected);
+            string message = remaining + (remaining == 1 ? " acorn left" : " acorns left");
+            DrawAcornLabel(message, 12f);
+            if (remaining == 0) DrawAcornLabel("Reach the finish!", 12f + acornCounterStyle.fontSize + 20f);
+        }
+        finally
+        {
+            GUI.matrix = oldMatrix;
+            GUI.color = oldColor;
+            GUI.contentColor = oldContent;
+            GUI.depth = oldDepth;
+        }
+    }
+
+    void DrawAcornLabel(string message, float y)
+    {
+        float width = Mathf.Min(Screen.width - 24f, acornCounterStyle.CalcSize(new GUIContent(message)).x + 24f);
+        float height = acornCounterStyle.fontSize + 16f;
+        Rect rect = new Rect(Screen.width - width - 12f, y, width, height);
+        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(rect.x + 8f, rect.y, rect.width - 16f, height), message, acornCounterStyle);
     }
 
     void UpdateAppleText()
     {
         // Levels without apples do not show the counter.
+        if (isAcornPlatformer)
+        {
+            int remaining = Mathf.Max(0, totalApples - applesCollected);
+            appleText.text = remaining == 0
+                ? "0 acorns left - Reach the finish!"
+                : remaining + (remaining == 1 ? " acorn left" : " acorns left");
+            return;
+        }
+
         appleText.text = totalApples > 0
             ? "Apples: " + applesCollected + "/" + totalApples
             : "";
@@ -466,9 +573,9 @@ public class GameManager : MonoBehaviour
 
         titleText.color = Color.white;
 
-        titleText.text = hasGoal
-            ? "REACH THE ACORN!"
-            : "COLLECT ALL APPLES!";
+        titleText.text = (isAcornPlatformer || isThornReconstruction)
+            ? "COLLECT ALL ACORNS!"
+            : hasGoal ? "REACH THE ACORN!" : "COLLECT ALL APPLES!";
 
         RectTransform titleRect =
             titleText.rectTransform;
@@ -519,7 +626,11 @@ public class GameManager : MonoBehaviour
 
         instructionsText.text =
             "WASD - Move\n" +
-            (hasGoal
+            (isAcornPlatformer
+                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : isThornReconstruction
+                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
+                : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +
             "ESC - Pause";
@@ -547,12 +658,68 @@ public class GameManager : MonoBehaviour
         // Start Button
         // =====================================
 
-        CreateButton(
+        GameObject startButton = CreateButton(
             startMenu.transform,
             "Start Game",
             new Vector2(0, -140),
             StartGame
         );
+
+        // Show the story before either acorn level.
+        if (isAcornPlatformer || isThornReconstruction)
+        {
+            GameObject story = new GameObject("Forest Backstory", typeof(RectTransform), typeof(Image));
+            story.transform.SetParent(canvasObject.transform, false);
+            RectTransform panel = story.GetComponent<RectTransform>();
+            panel.anchorMin = new Vector2(0.08f, 0.16f);
+            panel.anchorMax = new Vector2(0.92f, 0.84f);
+            panel.offsetMin = panel.offsetMax = Vector2.zero;
+            story.GetComponent<Image>().color = new Color(1f, 0.98f, 0.93f, 0.95f);
+
+            GameObject textObject = new GameObject("Story Text", typeof(RectTransform), typeof(Text));
+            textObject.transform.SetParent(story.transform, false);
+            Text storyText = textObject.GetComponent<Text>();
+            storyText.font = instructionsText.font;
+            storyText.fontSize = 52;
+            storyText.resizeTextForBestFit = true;
+            storyText.resizeTextMinSize = 24;
+            storyText.resizeTextMaxSize = 52;
+            storyText.color = new Color(0.18f, 0.15f, 0.12f);
+            storyText.alignment = TextAnchor.MiddleCenter;
+            storyText.raycastTarget = false;
+            storyText.text =
+                "The humans came for timber, unaware of what lived within the forest. " +
+                "As they cut the trees apart, the severed trunks began to turn, and thorns grew from within. " +
+                "The humans fled, leaving the forest in pieces.\n\n" +
+                "The trees buried the last of their magic in their acorns.\n\n" +
+                "Recover them, reconnect the broken trunks, and bring the forest back to life.";
+            RectTransform storyRect = storyText.rectTransform;
+            storyRect.anchorMin = new Vector2(0.05f, 0.22f);
+            storyRect.anchorMax = new Vector2(0.95f, 0.95f);
+            storyRect.offsetMin = storyRect.offsetMax = Vector2.zero;
+
+            titleObject.SetActive(false);
+            instructionsObject.SetActive(false);
+            startButton.SetActive(false);
+            GameObject continueButton = CreateButton(story.transform, "Continue", Vector2.zero, () =>
+            {
+                story.SetActive(false);
+                titleObject.SetActive(true);
+                instructionsObject.SetActive(true);
+                startButton.SetActive(true);
+            });
+            RectTransform continueRect = continueButton.GetComponent<RectTransform>();
+            continueRect.anchorMin = continueRect.anchorMax = new Vector2(0.5f, 0.11f);
+            continueRect.anchoredPosition = Vector2.zero;
+            continueRect.sizeDelta = new Vector2(310, 76);
+            // Parent to the start menu so restarting directly cannot leave the story visible.
+            // Keep the full-screen layout by stretching the start menu to the canvas.
+            startMenuRect.anchorMin = Vector2.zero;
+            startMenuRect.anchorMax = Vector2.one;
+            startMenuRect.offsetMin = startMenuRect.offsetMax = Vector2.zero;
+            story.transform.SetParent(startMenu.transform, false);
+
+        }
 
 
         // =====================================
@@ -666,7 +833,11 @@ public class GameManager : MonoBehaviour
 
         pauseInstructionsText.text =
             "WASD - Move\n" +
-            (hasGoal
+            (isAcornPlatformer
+                ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : isThornReconstruction
+                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
+                : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +
             "ESC - Pause";
