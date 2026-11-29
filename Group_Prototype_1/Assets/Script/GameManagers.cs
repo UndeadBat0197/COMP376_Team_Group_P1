@@ -33,6 +33,81 @@ public class GameManager : MonoBehaviour
     private bool isAcornPlatformer;
     private bool isThornReconstruction;
     private bool endingInProgress;
+    private TreeRotator speedRotator;
+    private System.Reflection.FieldInfo durationField;
+    private Text rotationSpeedLabel;
+    private float selectedHalfTurn;
+    private string RotationSpeedKey => "Narges.HalfTurn." + SceneManager.GetActiveScene().name;
+
+    void InitializeRotationSpeed()
+    {
+        if (!isAcornPlatformer && !isThornReconstruction) return;
+        speedRotator = FindFirstObjectByType<TreeRotator>();
+        if (speedRotator == null) return;
+        // Locate the serialized Half Turn Duration field without changing the shared rotator.
+        foreach (var field in speedRotator.GetType().GetFields(
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+        {
+            if (field.FieldType == typeof(float) &&
+                field.Name.Replace("_", "").Equals("halfTurnDuration", System.StringComparison.OrdinalIgnoreCase))
+            {
+                durationField = field;
+                break;
+            }
+        }
+        if (durationField == null)
+        {
+            Debug.LogWarning("Rotation speed menu: Half Turn Duration field not found on TreeRotator.");
+            return;
+        }
+        float original = (float)durationField.GetValue(speedRotator);
+        selectedHalfTurn = PlayerPrefs.GetFloat(RotationSpeedKey, original);
+        durationField.SetValue(speedRotator, selectedHalfTurn);
+    }
+
+    void ChangeRotationSpeed(float delta)
+    {
+        if (speedRotator == null || durationField == null) return;
+        selectedHalfTurn = Mathf.Clamp(selectedHalfTurn + delta, 3f, 20f);
+        durationField.SetValue(speedRotator, selectedHalfTurn);
+        PlayerPrefs.SetFloat(RotationSpeedKey, selectedHalfTurn);
+        PlayerPrefs.Save();
+        RefreshRotationSpeedLabel();
+    }
+
+    void RefreshRotationSpeedLabel()
+    {
+        if (rotationSpeedLabel != null)
+            rotationSpeedLabel.text = $"Rotation: {selectedHalfTurn:0.#} s / 180°";
+    }
+
+    GameObject BuildRotationSpeedSelector(Transform parent, Font font)
+    {
+        if (durationField == null) return null;
+        var group = new GameObject("Rotation Speed Selector", typeof(RectTransform));
+        group.transform.SetParent(parent, false);
+        var rect = group.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(860, 80);
+        rect.anchoredPosition = new Vector2(0, -125);
+        var label = new GameObject("Rotation Duration", typeof(RectTransform), typeof(Text));
+        label.transform.SetParent(group.transform, false);
+        rotationSpeedLabel = label.GetComponent<Text>();
+        rotationSpeedLabel.font = font;
+        rotationSpeedLabel.fontSize = 30;
+        rotationSpeedLabel.alignment = TextAnchor.MiddleCenter;
+        rotationSpeedLabel.color = Color.white;
+        rotationSpeedLabel.raycastTarget = false;
+        rotationSpeedLabel.rectTransform.sizeDelta = new Vector2(340, 70);
+        rotationSpeedLabel.rectTransform.anchoredPosition = Vector2.zero;
+        var slower = CreateButton(group.transform, "Slower", new Vector2(-300, 0), () => ChangeRotationSpeed(1f));
+        var faster = CreateButton(group.transform, "Faster", new Vector2(300, 0), () => ChangeRotationSpeed(-1f));
+        slower.GetComponent<RectTransform>().sizeDelta = new Vector2(210, 60);
+        faster.GetComponent<RectTransform>().sizeDelta = new Vector2(210, 60);
+        RefreshRotationSpeedLabel();
+        return group;
+    }
+
 
     void Awake()
     {
@@ -76,6 +151,8 @@ public class GameManager : MonoBehaviour
         {
             Debug.LogError("Third Person Player not found!");
         }
+
+        InitializeRotationSpeed();
 
         // Create all UI.
         CreateUI();
@@ -725,6 +802,14 @@ public class GameManager : MonoBehaviour
         // Show the story before either acorn level.
         if (isAcornPlatformer || isThornReconstruction)
         {
+            GameObject speedSelector = BuildRotationSpeedSelector(startMenu.transform, instructionsText.font);
+            if (speedSelector != null)
+            {
+                titleRect.anchoredPosition = new Vector2(0, 220);
+                instructionsRect.anchoredPosition = new Vector2(0, 65);
+                startButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -220);
+                speedSelector.SetActive(false);
+            }
             GameObject story = new GameObject("Forest Backstory", typeof(RectTransform), typeof(Image));
             story.transform.SetParent(canvasObject.transform, false);
             RectTransform panel = story.GetComponent<RectTransform>();
@@ -764,6 +849,7 @@ public class GameManager : MonoBehaviour
                 titleObject.SetActive(true);
                 instructionsObject.SetActive(true);
                 startButton.SetActive(true);
+                if (speedSelector != null) speedSelector.SetActive(true);
             });
             RectTransform continueRect = continueButton.GetComponent<RectTransform>();
             continueRect.anchorMin = continueRect.anchorMax = new Vector2(0.5f, 0.11f);
