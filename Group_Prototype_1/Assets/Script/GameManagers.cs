@@ -29,6 +29,7 @@ public class GameManager : MonoBehaviour
     // the level and apples are only optional pickups.
     private bool hasGoal = false;
     private bool isAcornPlatformer;
+    private bool endingInProgress;
 
     void Awake()
     {
@@ -93,7 +94,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         // Do not run gameplay logic before Start Game is pressed.
-        if (!gameStarted)
+        if (!gameStarted || endingInProgress)
             return;
 
         // Respawn at the activated checkpoint
@@ -136,7 +137,7 @@ public class GameManager : MonoBehaviour
     {
         // Do not collect apples before starting,
         // while paused, or after winning.
-        if (!gameStarted || gamePaused || gameWon)
+        if (!gameStarted || gamePaused || gameWon || endingInProgress)
             return;
 
         applesCollected++;
@@ -152,14 +153,49 @@ public class GameManager : MonoBehaviour
     // Called by GoalAcorn when the player touches the acorn.
     public void ReachGoal()
     {
-        if (!gameStarted || gameWon || gamePaused)
+        if (!gameStarted || gameWon || gamePaused || endingInProgress)
             return;
 
         if (isAcornPlatformer && applesCollected < totalApples)
             return;
 
+        if (isAcornPlatformer)
+        {
+            var bloom = FindFirstObjectByType<PlatformerBloomEnding>();
+            if (bloom != null && bloom.isActiveAndEnabled)
+            {
+                BeginPlatformerBloom(bloom);
+                return;
+            }
+        }
         WinGame();
     }
+
+    void BeginPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        endingInProgress = true;
+        if (appleText != null) appleText.gameObject.SetActive(false);
+        StartCoroutine(PlayPlatformerBloom(bloom));
+    }
+
+    System.Collections.IEnumerator PlayPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        yield return bloom.PlayEnding();
+        endingInProgress = false;
+        WinGame();
+    }
+
+#if UNITY_EDITOR
+    public void PreviewPlatformerBloom(PlatformerBloomEnding bloom)
+    {
+        if (!isAcornPlatformer || !gameStarted || gamePaused || gameWon || endingInProgress)
+        {
+            Debug.LogWarning("Start or resume the platformer before previewing its ending.");
+            return;
+        }
+        BeginPlatformerBloom(bloom);
+    }
+#endif
 
     void UpdateAppleText()
     {
@@ -168,7 +204,7 @@ public class GameManager : MonoBehaviour
         {
             int remaining = Mathf.Max(0, totalApples - applesCollected);
             appleText.text = remaining == 0
-                ? "0 acorns left"
+                ? "0 acorns left - Reach the finish!"
                 : remaining + (remaining == 1 ? " acorn left" : " acorns left");
             return;
         }

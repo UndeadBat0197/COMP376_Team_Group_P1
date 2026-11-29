@@ -496608,6 +496608,17 @@ MonoBehaviour:
   collectSound: {fileID: 0}
   connectionSound: {fileID: 0}
   unloadCompletedMazes: 0
+  bloomBranches:
+  - {fileID: 1383939522}
+  - {fileID: 121478326}
+  - {fileID: 1309390937}
+  - {fileID: 1528832512}
+  finalCameraPose: {fileID: 0}
+  bloomDuration: 0.65
+  bloomInterval: 0.2
+  finalHold: 2.5
+  finalCameraPadding: 100
+  bloomSound: {fileID: 0}
 --- !u!4 &585191442
 Transform:
   m_ObjectHideFlags: 0

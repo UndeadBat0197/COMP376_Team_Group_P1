@@ -181,6 +181,42 @@ public sealed class ThornReconstruction : MonoBehaviour
         LoadAcorns(next);
         busy = false;
     }
+#if UNITY_EDITOR
+    [ContextMenu("Preview Bloom Ending (Play Mode)")]
+    void PreviewBloomEnding()
+    {
+        if (!Application.isPlaying || !configured || busy || finished)
+        {
+            Debug.LogWarning("Start the level in Play Mode before previewing the ending.", this);
+            return;
+        }
+        if (Time.timeScale <= 0f)
+        {
+            Debug.LogWarning("Resume the game before previewing the ending.", this);
+            return;
+        }
+        busy = true;
+        var movement = player.GetComponent<ThirdPersonMovement>();
+        if (movement != null) movement.enabled = false;
+        if (rotator != null) rotator.enabled = false;
+        for (int i = 0; i < trunks.Length; i++)
+        {
+            if (i > 0)
+            {
+                trunks[i].localPosition = trunks[i - 1].localPosition + Vector3.forward * trunkLength;
+                caps[2 * i - 1].SetActive(false);
+                caps[2 * i].SetActive(false);
+            }
+            SetMazeActive(i, false);
+            acornGroups[i].gameObject.SetActive(false);
+        }
+        next = trunks.Length - 1;
+        remaining.Clear();
+        UpdateAnchors();
+        Physics.SyncTransforms();
+        StartCoroutine(BloomEnding());
+    }
+#endif
     IEnumerator BloomEnding()
     {
         finalCinematic = true;
