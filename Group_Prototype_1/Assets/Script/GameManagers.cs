@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     private int totalApples;
 
     private Text appleText;
+    private GUIStyle acornCounterStyle;
     private Text winText;
 
     private GameObject startMenu;
@@ -73,6 +74,7 @@ public class GameManager : MonoBehaviour
 
         // Set initial apple counter.
         UpdateAppleText();
+        if (isAcornPlatformer) appleText.gameObject.SetActive(false);
 
         // Check whether this scene load came from our RestartGame().
         if (PlayerPrefs.GetInt("SkipStartMenu", 0) == 1)
@@ -196,6 +198,51 @@ public class GameManager : MonoBehaviour
         BeginPlatformerBloom(bloom);
     }
 #endif
+
+    void OnGUI()
+    {
+        if (!isAcornPlatformer || !gameStarted || gameWon || endingInProgress || gamePaused)
+            return;
+        if (Event.current.type != EventType.Repaint) return;
+        Matrix4x4 oldMatrix = GUI.matrix;
+        Color oldColor = GUI.color;
+        Color oldContent = GUI.contentColor;
+        int oldDepth = GUI.depth;
+        try
+        {
+            GUI.matrix = Matrix4x4.identity;
+            GUI.color = GUI.contentColor = Color.white;
+            GUI.depth = -100;
+            if (acornCounterStyle == null) acornCounterStyle = new GUIStyle(GUI.skin.label);
+            acornCounterStyle.fontSize = Mathf.Max(24, Mathf.RoundToInt(Screen.height * 0.052f));
+            acornCounterStyle.fontStyle = FontStyle.Bold;
+            acornCounterStyle.alignment = TextAnchor.MiddleRight;
+            acornCounterStyle.normal.textColor = Color.white;
+            acornCounterStyle.wordWrap = false;
+            int remaining = Mathf.Max(0, totalApples - applesCollected);
+            string message = remaining + (remaining == 1 ? " acorn left" : " acorns left");
+            DrawAcornLabel(message, 12f);
+            if (remaining == 0) DrawAcornLabel("", 12f + acornCounterStyle.fontSize + 20f);
+        }
+        finally
+        {
+            GUI.matrix = oldMatrix;
+            GUI.color = oldColor;
+            GUI.contentColor = oldContent;
+            GUI.depth = oldDepth;
+        }
+    }
+
+    void DrawAcornLabel(string message, float y)
+    {
+        float width = Mathf.Min(Screen.width - 24f, acornCounterStyle.CalcSize(new GUIContent(message)).x + 24f);
+        float height = acornCounterStyle.fontSize + 16f;
+        Rect rect = new Rect(Screen.width - width - 12f, y, width, height);
+        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(rect.x + 8f, rect.y, rect.width - 16f, height), message, acornCounterStyle);
+    }
 
     void UpdateAppleText()
     {
@@ -603,12 +650,68 @@ public class GameManager : MonoBehaviour
         // Start Button
         // =====================================
 
-        CreateButton(
+        GameObject startButton = CreateButton(
             startMenu.transform,
             "Start Game",
             new Vector2(0, -140),
             StartGame
         );
+
+        // Show the story before the normal platformer instructions.
+        if (isAcornPlatformer)
+        {
+            GameObject story = new GameObject("Forest Backstory", typeof(RectTransform), typeof(Image));
+            story.transform.SetParent(canvasObject.transform, false);
+            RectTransform panel = story.GetComponent<RectTransform>();
+            panel.anchorMin = new Vector2(0.08f, 0.16f);
+            panel.anchorMax = new Vector2(0.92f, 0.84f);
+            panel.offsetMin = panel.offsetMax = Vector2.zero;
+            story.GetComponent<Image>().color = new Color(1f, 0.98f, 0.93f, 0.95f);
+
+            GameObject textObject = new GameObject("Story Text", typeof(RectTransform), typeof(Text));
+            textObject.transform.SetParent(story.transform, false);
+            Text storyText = textObject.GetComponent<Text>();
+            storyText.font = instructionsText.font;
+            storyText.fontSize = 52;
+            storyText.resizeTextForBestFit = true;
+            storyText.resizeTextMinSize = 24;
+            storyText.resizeTextMaxSize = 52;
+            storyText.color = new Color(0.18f, 0.15f, 0.12f);
+            storyText.alignment = TextAnchor.MiddleCenter;
+            storyText.raycastTarget = false;
+            storyText.text =
+                "The humans came for timber, unaware of what lived within the forest. " +
+                "As they cut the trees apart, the severed trunks began to turn, and thorns grew from within. " +
+                "The humans fled, leaving the forest in pieces.\n\n" +
+                "The trees buried the last of their magic in their acorns.\n\n" +
+                "Recover them, reconnect the broken trunks, and bring the forest back to life.";
+            RectTransform storyRect = storyText.rectTransform;
+            storyRect.anchorMin = new Vector2(0.05f, 0.22f);
+            storyRect.anchorMax = new Vector2(0.95f, 0.95f);
+            storyRect.offsetMin = storyRect.offsetMax = Vector2.zero;
+
+            titleObject.SetActive(false);
+            instructionsObject.SetActive(false);
+            startButton.SetActive(false);
+            GameObject continueButton = CreateButton(story.transform, "Continue", Vector2.zero, () =>
+            {
+                story.SetActive(false);
+                titleObject.SetActive(true);
+                instructionsObject.SetActive(true);
+                startButton.SetActive(true);
+            });
+            RectTransform continueRect = continueButton.GetComponent<RectTransform>();
+            continueRect.anchorMin = continueRect.anchorMax = new Vector2(0.5f, 0.11f);
+            continueRect.anchoredPosition = Vector2.zero;
+            continueRect.sizeDelta = new Vector2(310, 76);
+            // Parent to the start menu so restarting directly cannot leave the story visible.
+            // Keep the full-screen layout by stretching the start menu to the canvas.
+            startMenuRect.anchorMin = Vector2.zero;
+            startMenuRect.anchorMax = Vector2.one;
+            startMenuRect.offsetMin = startMenuRect.offsetMax = Vector2.zero;
+            story.transform.SetParent(startMenu.transform, false);
+
+        }
 
 
         // =====================================
