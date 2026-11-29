@@ -23,11 +23,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/max/GetOver_level_2_by max.unity
     guid: a660003b1adf692439dcda96f893fd50
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/narges/ForestIntro.unity
     guid: a44d00c7ac43eb54595fb56b43e18507
   - enabled: 1
     path: Assets/Scenes/narges/Level-platformer.unity
     guid: 58a4d7ade2abe9c478df437404751742
+  - enabled: 1
+    path: Assets/Scenes/Level-ThornFinal-narges.unity
+    guid: 6c159de72fac068409fc1dad7dfac5d5
+  - enabled: 1
+    path: Assets/Scenes/Level-platformerFinal-narges.unity
+    guid: 7308febbc36643045aa6840a3fd30810
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

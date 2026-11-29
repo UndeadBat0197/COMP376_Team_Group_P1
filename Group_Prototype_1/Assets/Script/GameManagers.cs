@@ -45,12 +45,12 @@ public class GameManager : MonoBehaviour
     {
         isAcornPlatformer = string.Equals(
             SceneManager.GetActiveScene().name,
-            "Level-platformer",
+            "Level-platformerFinal-narges",
             System.StringComparison.OrdinalIgnoreCase);
 
         isThornReconstruction = string.Equals(
             SceneManager.GetActiveScene().name,
-            "Level-Thorn-Reconstruction",
+            "Level-ThornFinal-narges",
             System.StringComparison.OrdinalIgnoreCase);
 
         // Automatically count all fruits in the current scene.
