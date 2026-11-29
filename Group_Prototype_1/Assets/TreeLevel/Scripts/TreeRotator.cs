@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Rotates the tree's local Z axis. Choose between:
@@ -38,11 +39,17 @@ public class TreeRotator : MonoBehaviour
         Interruptible180 = 2
     }
 
-    [Header("Keyboard Rotation")]
+    [Header("Keyboard & Mouse Rotation")]
     public bool disablePlayerInput = false;
     public RotationMode rotationMode = RotationMode.Automatic180;
     public KeyCode turnLeftKey = KeyCode.Q;
     public KeyCode turnRightKey = KeyCode.E;
+
+    [Tooltip("Allow Mouse 1 and Mouse 2 as alternate rotation controls.")]
+    public bool enableMouseRotation = true;
+    public KeyCode mouseTurnLeftKey = KeyCode.Mouse0;
+    public KeyCode mouseTurnRightKey = KeyCode.Mouse1;
+
 
     [Tooltip("Duration of each 180-degree turn, including turns started by reversing.")]
     [Min(0.1f)] public float halfTurnDuration = 3f;
@@ -207,6 +214,11 @@ public float TimedHoldRemaining
         targetAngle = currentAngle;
     }
 
+    bool IsPointerOverUI()
+    {
+        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+    }
+
     void Update()
     {
         if (Time.timeScale <= 0f)
@@ -236,19 +248,23 @@ public float TimedHoldRemaining
                 angularVelocity = 0f;
             }
         }
+        
         else
-        {
-            bool leftDown = Input.GetKeyDown(turnLeftKey);
-            bool rightDown = Input.GetKeyDown(turnRightKey);
-
-            if (rotationMode == RotationMode.TargetAngle)
             {
-                // TargetAngle is hold-to-rotate, limited to +/- targetLimitAngle.
-                // Unlike a key-down command, this stops on the release frame.
-                bool leftHeld = Input.GetKey(turnLeftKey);
-                bool rightHeld = Input.GetKey(turnRightKey);
+                bool allowMouse = enableMouseRotation && !IsPointerOverUI();
 
-                if (leftHeld != rightHeld)
+                bool leftDown = Input.GetKeyDown(turnLeftKey) || (allowMouse && Input.GetKeyDown(mouseTurnLeftKey));
+                bool rightDown = Input.GetKeyDown(turnRightKey) || (allowMouse && Input.GetKeyDown(mouseTurnRightKey));
+
+                if (rotationMode == RotationMode.TargetAngle)
+                {
+                    // TargetAngle is hold-to-rotate, limited to +/- targetLimitAngle.
+                    // Unlike a key-down command, this stops on the release frame.
+                    bool leftHeld = Input.GetKey(turnLeftKey) || (allowMouse && Input.GetKey(mouseTurnLeftKey));
+                    bool rightHeld = Input.GetKey(turnRightKey) || (allowMouse && Input.GetKey(mouseTurnRightKey));
+
+
+                    if (leftHeld != rightHeld)
                 {
                     int direction = leftHeld ? +1 : -1;
 
