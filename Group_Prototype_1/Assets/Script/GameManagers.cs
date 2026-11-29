@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
     // the level and apples are only optional pickups.
     private bool hasGoal = false;
     private bool isAcornPlatformer;
+    private bool isThornReconstruction;
     private bool endingInProgress;
 
     void Awake()
@@ -45,6 +46,11 @@ public class GameManager : MonoBehaviour
         isAcornPlatformer = string.Equals(
             SceneManager.GetActiveScene().name,
             "Level-platformer",
+            System.StringComparison.OrdinalIgnoreCase);
+
+        isThornReconstruction = string.Equals(
+            SceneManager.GetActiveScene().name,
+            "Level-Thorn-Reconstruction",
             System.StringComparison.OrdinalIgnoreCase);
 
         // Automatically count all fruits in the current scene.
@@ -74,7 +80,7 @@ public class GameManager : MonoBehaviour
 
         // Set initial apple counter.
         UpdateAppleText();
-        if (isAcornPlatformer) appleText.gameObject.SetActive(false);
+        if (isAcornPlatformer || isThornReconstruction) appleText.gameObject.SetActive(false);
 
         // Check whether this scene load came from our RestartGame().
         if (PlayerPrefs.GetInt("SkipStartMenu", 0) == 1)
@@ -146,7 +152,7 @@ public class GameManager : MonoBehaviour
 
         UpdateAppleText();
 
-        if (!isAcornPlatformer && !hasGoal && applesCollected >= totalApples)
+        if (!isAcornPlatformer && !isThornReconstruction && !hasGoal && applesCollected >= totalApples)
         {
             WinGame();
         }
@@ -222,7 +228,7 @@ public class GameManager : MonoBehaviour
             int remaining = Mathf.Max(0, totalApples - applesCollected);
             string message = remaining + (remaining == 1 ? " acorn left" : " acorns left");
             DrawAcornLabel(message, 12f);
-            if (remaining == 0) DrawAcornLabel("", 12f + acornCounterStyle.fontSize + 20f);
+            if (remaining == 0) DrawAcornLabel("Reach the finish!", 12f + acornCounterStyle.fontSize + 20f);
         }
         finally
         {
@@ -567,7 +573,7 @@ public class GameManager : MonoBehaviour
 
         titleText.color = Color.white;
 
-        titleText.text = isAcornPlatformer
+        titleText.text = (isAcornPlatformer || isThornReconstruction)
             ? "COLLECT ALL ACORNS!"
             : hasGoal ? "REACH THE ACORN!" : "COLLECT ALL APPLES!";
 
@@ -622,6 +628,8 @@ public class GameManager : MonoBehaviour
             "WASD - Move\n" +
             (isAcornPlatformer
                 ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : isThornReconstruction
+                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
                 : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +
@@ -657,8 +665,8 @@ public class GameManager : MonoBehaviour
             StartGame
         );
 
-        // Show the story before the normal platformer instructions.
-        if (isAcornPlatformer)
+        // Show the story before either acorn level.
+        if (isAcornPlatformer || isThornReconstruction)
         {
             GameObject story = new GameObject("Forest Backstory", typeof(RectTransform), typeof(Image));
             story.transform.SetParent(canvasObject.transform, false);
@@ -827,6 +835,8 @@ public class GameManager : MonoBehaviour
             "WASD - Move\n" +
             (isAcornPlatformer
                 ? "Space - Jump\nQ / E - Rotate\nCollect all acorns and reach the finish\n"
+                : isThornReconstruction
+                ? "Q / E - Rotate\nCollect all acorns in each trunk\nReach the end to reconnect the next trunk\n"
                 : hasGoal
                 ? "Space - Jump\nStep on buttons to turn the tree\n"
                 : "Q / E - Rotate\n") +

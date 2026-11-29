@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\platformerbloomending.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\platformerbloomending.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -53,10 +57,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\player\\thirdpersonmovement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\player\\thirdpersonmovement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -66,7 +66,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -74,7 +74,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "PlatformerBloomEnding.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerBloomEnding.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\PlatformerBloomEnding.cs",
@@ -87,7 +87,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "ThornReconstruction.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
@@ -95,12 +95,11 @@
               "RelativeToolTip": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
               "ViewState": "AgIAAAoAAAAAAAAAAIA2wBIAAAAXAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T03:44:02.56Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T03:44:02.56Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "PlatformerFinish.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerFinish.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\PlatformerFinish.cs",
@@ -112,7 +111,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "SlidingHoleCover.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\trunk\\SlidingHoleCover.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\trunk\\SlidingHoleCover.cs",
@@ -124,7 +123,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "TreeRotator.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\TreeLevel\\Scripts\\TreeRotator.cs",
               "RelativeDocumentMoniker": "Assets\\TreeLevel\\Scripts\\TreeRotator.cs",
@@ -136,7 +135,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "ThirdPersonMovement.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\Player\\ThirdPersonMovement.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Player\\ThirdPersonMovement.cs",
@@ -148,7 +147,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 0,
+              "Title": "GameManagers.cs",
+              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\GameManagers.cs",
+              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
+              "RelativeToolTip": "Assets\\Script\\GameManagers.cs",
+              "ViewState": "AgIAANEAAAAAAAAAAAAswOAAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T23:12:15.541Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
               "Title": "ThornBridgeOverheadShot.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\ThornFullWallV2\\Runtime\\ThornBridgeOverheadShot.cs",
               "RelativeDocumentMoniker": "Assets\\ThornFullWallV2\\Runtime\\ThornBridgeOverheadShot.cs",
@@ -160,19 +172,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "GameManagers.cs",
-              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\GameManagers.cs",
-              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
-              "RelativeToolTip": "Assets\\Script\\GameManagers.cs",
-              "ViewState": "AgIAABAAAAAAAAAAAAAAwBkAAAAkAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-28T23:12:15.541Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "NearestRespawn.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\NearestRespawn.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\NearestRespawn.cs",
@@ -184,7 +184,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "TrunkLayoutSwap.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\trunk\\TrunkLayoutSwap.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\trunk\\TrunkLayoutSwap.cs",
@@ -196,7 +196,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "ThornFullBridgeButton.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\ThornFullWallV2\\Runtime\\ThornFullBridgeButton.cs",
               "RelativeDocumentMoniker": "Assets\\ThornFullWallV2\\Runtime\\ThornFullBridgeButton.cs",
@@ -208,7 +208,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "WallDamageOnHit.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\obstacles\\WallDamageOnHit.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\obstacles\\WallDamageOnHit.cs",
@@ -220,7 +220,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "CurvedLaser.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\obstacles\\CurvedLaser.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\obstacles\\CurvedLaser.cs",
@@ -232,7 +232,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "CylinderRotator.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\Rotation\\CylinderRotator.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Rotation\\CylinderRotator.cs",
