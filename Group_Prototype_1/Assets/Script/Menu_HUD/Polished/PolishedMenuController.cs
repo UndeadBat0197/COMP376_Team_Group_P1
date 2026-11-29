@@ -77,6 +77,7 @@ public class PolishedMenuController : MonoBehaviour
 
         // We may arrive here from a paused level.
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 

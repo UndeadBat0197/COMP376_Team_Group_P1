@@ -29,7 +29,9 @@ public class MenuButtonInjector : MonoBehaviour
 
         // 1. Add Main Menu button to Pause Menu (if not already added)
         Transform pauseMenu = canvasObj.transform.Find("Pause Menu");
-        if (pauseMenu != null && pauseMenu.Find("Main Menu Button") == null)
+        // (The styled pause menu, PauseMenuView, already has one.)
+        if (pauseMenu != null && pauseMenu.GetComponent<PauseMenuView>() == null &&
+            pauseMenu.Find("Main Menu Button") == null)
         {
             CreateMenuButton(pauseMenu, "Main Menu", new Vector2(0, -240));
         }
@@ -50,44 +52,13 @@ public class MenuButtonInjector : MonoBehaviour
 
     GameObject CreateMenuButton(Transform parent, string label, Vector2 position)
     {
-        GameObject btnObj = new GameObject(label + " Button");
-        btnObj.transform.SetParent(parent, false);
-
-        Image img = btnObj.AddComponent<Image>();
-        img.color = Color.white;
-
-        Button btn = btnObj.AddComponent<Button>();
-        btn.onClick.AddListener(GoToMainMenu);
-
-        RectTransform rect = btnObj.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(250, 60);
-
-        GameObject txtObj = new GameObject("Text");
-        txtObj.transform.SetParent(btnObj.transform, false);
-
-        Text txt = txtObj.AddComponent<Text>();
-        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        txt.fontSize = 30;
-        txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = Color.black;
-        txt.text = label;
-
-        RectTransform txtRect = txt.rectTransform;
-        txtRect.anchorMin = Vector2.zero;
-        txtRect.anchorMax = Vector2.one;
-        txtRect.offsetMin = Vector2.zero;
-        txtRect.offsetMax = Vector2.zero;
-
-        return btnObj;
+        // Same rounded, animated style as the rest of the in-level menus.
+        return GameUIStyle.MakeCenteredButton(parent, label, position, GoToMainMenu);
     }
 
     void GoToMainMenu()
     {
-        Time.timeScale = 1f;
+        GameUIStyle.ResetGameState();
 
         SceneLoader loader = FindFirstObjectByType<SceneLoader>();
         if (loader != null)

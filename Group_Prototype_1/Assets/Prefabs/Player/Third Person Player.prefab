@@ -203,8 +203,8 @@ MonoBehaviour:
     root: {fileID: 5394572036330871321}
     animator: {fileID: 4468037425100652915}
     overrideMovement: 1
-    speed: 7.5
-    runSpeed: 11
+    speed: 6.5
+    runSpeed: 9.5
     jumpHeight: 4
   forceCharacterId: 
 --- !u!1 &4009484894381412895
@@ -375,7 +375,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProceduralCharacterAnimator
   target: {fileID: 1225758654254117038}
   controller: {fileID: 0}
-  runSpeedReference: 9
+  runSpeedReference: 9.5
   hopHeight: 0
   walkStepsPerSecond: 2.4
   runStepsPerSecond: 3.8

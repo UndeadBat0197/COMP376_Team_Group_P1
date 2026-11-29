@@ -121,16 +121,16 @@ public class MenuButtonFX : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (pressed && PolishedMenuController.Instance != null)
-            PolishedMenuController.Instance.PlayClick();
+        if (pressed)
+            Click();
 
         pressed = false;
     }
 
     public void OnSelect(BaseEventData eventData)
     {
-        if (!selected && PolishedMenuController.Instance != null)
-            PolishedMenuController.Instance.PlayHover();
+        if (!selected)
+            Hover();
 
         selected = true;
     }
@@ -142,7 +142,24 @@ public class MenuButtonFX : MonoBehaviour,
 
     public void OnSubmit(BaseEventData eventData)
     {
+        Click();
+    }
+
+    // Main menu: its own sounds. In a level: GameUIStyle's, which also
+    // play while the game (and its audio) is paused.
+    static void Hover()
+    {
+        if (PolishedMenuController.Instance != null)
+            PolishedMenuController.Instance.PlayHover();
+        else
+            GameUIStyle.PlayHover();
+    }
+
+    static void Click()
+    {
         if (PolishedMenuController.Instance != null)
             PolishedMenuController.Instance.PlayClick();
+        else
+            GameUIStyle.PlayClick();
     }
 }
