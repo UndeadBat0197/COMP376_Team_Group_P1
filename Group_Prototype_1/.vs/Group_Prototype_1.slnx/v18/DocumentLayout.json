@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\gamemanagers.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\platformerbloomending.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\platformerbloomending.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\thornlevelbuilder\\thornreconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\thornlevelbuilder\\thornreconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\platformerfinish.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -57,6 +57,10 @@
     {
       "AbsoluteMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|c:\\users\\narge\\onedrive\\desktop\\prototype 1\\comp376_team_group_p1\\group_prototype_1\\assets\\script\\player\\thirdpersonmovement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B4CD19DA-EE08-5225-FB19-1D0DFA4113DD}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\player\\thirdpersonmovement.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:2:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:2:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -66,35 +70,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "PlatformerBloomEnding.cs",
-              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerBloomEnding.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\PlatformerBloomEnding.cs",
-              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerBloomEnding.cs",
-              "RelativeToolTip": "Assets\\Script\\PlatformerBloomEnding.cs",
-              "ViewState": "AgIAANEAAAAAAAAAAAAmwO4AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T06:30:20.002Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "ThornReconstruction.cs",
-              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
-              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
-              "RelativeToolTip": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAIA2wBIAAAAXAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T03:44:02.56Z"
             },
             {
               "$type": "Document",
@@ -146,16 +126,41 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "GameManagers.cs",
               "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\GameManagers.cs",
               "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\GameManagers.cs",
               "RelativeToolTip": "Assets\\Script\\GameManagers.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAQwCAAAAAeAAAAAAAAAA==",
+              "ViewState": "AgIAAA4DAAAAAAAAAAAmwBoDAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T23:12:15.541Z",
               "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ThornReconstruction.cs",
+              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "RelativeToolTip": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "ViewState": "AgIAAEgBAAAAAAAAAAAowGUBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T22:07:57.766Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PlatformerBloomEnding.cs",
+              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerBloomEnding.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\PlatformerBloomEnding.cs",
+              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\PlatformerBloomEnding.cs",
+              "RelativeToolTip": "Assets\\Script\\PlatformerBloomEnding.cs",
+              "ViewState": "AgIAANEAAAAAAAAAAAAmwO4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T06:30:20.002Z"
             },
             {
               "$type": "Document",
@@ -240,6 +245,18 @@
               "ViewState": "AgIAACcAAAAAAAAAAAAiwD4AAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-15T05:37:29.043Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "ThornReconstruction.cs",
+              "DocumentMoniker": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "ToolTip": "C:\\Users\\Narge\\OneDrive\\Desktop\\prototype 1\\COMP376_Team_Group_P1\\Group_Prototype_1\\Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "RelativeToolTip": "Assets\\Script\\ThornLevelBuilder\\ThornReconstruction.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAIA2wBIAAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T03:44:02.56Z"
             }
           ]
         }

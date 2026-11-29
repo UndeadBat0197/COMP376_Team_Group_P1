@@ -27,6 +27,10 @@ public sealed class ThornReconstruction : MonoBehaviour
     public float bloomDuration = 0.65f, bloomInterval = 0.2f, finalHold = 2.5f;
     public float finalCameraPadding = 35f;
     public AudioClip bloomSound;
+    [Header("Final tree alignment")]
+    public Transform bloomTreeRoot; // Optional: defaults to the shared trunk parent.
+    [Min(0f)] public float bloomAlignmentDuration = 1.5f;
+    Quaternion originalBloomTreeRotation;
     Vector3[] bloomScales;
     bool finalCinematic;
     const string MazeName = "THORNS - editable layers";
@@ -34,6 +38,10 @@ public sealed class ThornReconstruction : MonoBehaviour
     GUIStyle counterStyle;
     void Awake()
     {
+        if (bloomTreeRoot == null && trunks != null && trunks.Length > 0 && trunks[0] != null)
+            bloomTreeRoot = trunks[0].parent;
+        if (bloomTreeRoot != null)
+            originalBloomTreeRotation = bloomTreeRoot.localRotation;
         bloomScales = new Vector3[bloomBranches == null ? 0 : bloomBranches.Length];
         for (int i = 0; i < bloomScales.Length; i++)
         {
@@ -241,6 +249,23 @@ public sealed class ThornReconstruction : MonoBehaviour
             Quaternion rotation = finalCameraPose != null ? finalCameraPose.rotation : Quaternion.LookRotation(Vector3.down, Vector3.forward);
             cam.farClipPlane = Mathf.Max(cam.farClipPlane, Vector3.Distance(position, center) + length + padding);
             yield return MoveCamera(cam, position, rotation);
+        }
+        // The overhead view is in place. Return the entire connected tree
+        // to its authored orientation before revealing the crown.
+        if (bloomTreeRoot != null)
+        {
+            Quaternion from = bloomTreeRoot.localRotation;
+            // The final shot is about the tree, not the frozen player.
+            foreach (var renderer in player.GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = false;
+            for (float t = 0f; t < bloomAlignmentDuration; t += Time.deltaTime)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t / Mathf.Max(.01f, bloomAlignmentDuration));
+                bloomTreeRoot.localRotation = Quaternion.Slerp(from, originalBloomTreeRotation, u);
+                yield return null;
+            }
+            bloomTreeRoot.localRotation = originalBloomTreeRotation;
+            Physics.SyncTransforms();
         }
         yield return new WaitForSeconds(revealHold);
         for (int i = 0; i < bloomScales.Length; i++)

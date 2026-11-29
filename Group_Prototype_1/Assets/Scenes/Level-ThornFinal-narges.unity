@@ -637441,6 +637441,8 @@ MonoBehaviour:
   finalHold: 2.5
   finalCameraPadding: 100
   bloomSound: {fileID: 0}
+  bloomTreeRoot: {fileID: 241081002}
+  bloomAlignmentDuration: 1.5
 --- !u!4 &585191442
 Transform:
   m_ObjectHideFlags: 0
