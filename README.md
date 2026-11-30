@@ -9,3 +9,6 @@ https://play.unity.com/api/v1/games/game/c7b7f248-9675-42f6-bd54-da6815c60097/bu
 
 V3 (called V2)
 https://play.unity.com/en/games/3cfbc511-1ba6-4feb-abc7-94fc793dbc37/foxy-adventure-v2
+
+V4 (called V3)
+https://play.unity.com/en/games/2f330f7f-670e-4d55-9632-533c2acd9ffc/web
