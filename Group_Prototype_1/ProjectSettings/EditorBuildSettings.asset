@@ -38,5 +38,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/max/Mushroom_Walk_max.unity
     guid: 6ee2e452d877a1544abbac5119585422
+  - enabled: 1
+    path: Assets/Scenes/Level-ThornFinal-narges.unity
+    guid: 10716fb59dcc82740b5bb7f6195cf9bf
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
