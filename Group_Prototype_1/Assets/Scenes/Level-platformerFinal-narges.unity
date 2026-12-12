@@ -850,6 +850,9 @@ MonoBehaviour:
   rotationMode: 2
   turnLeftKey: 113
   turnRightKey: 101
+  enableMouseRotation: 1
+  mouseTurnLeftKey: 323
+  mouseTurnRightKey: 324
   halfTurnDuration: 9
   useRotationLimit: 0
   targetLimitAngle: 90
@@ -1005,7 +1008,7 @@ Transform:
   m_GameObject: {fileID: 251562699}
   serializedVersion: 2
   m_LocalRotation: {x: 0.16018228, y: 0.000000014708753, z: -0.0000000023869027, w: 0.9870875}
-  m_LocalPosition: {x: 0.37, y: 17.66, z: -199.09}
+  m_LocalPosition: {x: 0.37, y: 17.66, z: -153}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3766,7 +3769,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -199.09
+      value: -153
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalRotation.w
@@ -9497,6 +9500,7 @@ MonoBehaviour:
   - {fileID: 9195435453415095184, guid: 5c5f1dc179694472fb05e8984278398c, type: 3}
   - {fileID: 274150167330543078, guid: ecb22b0f76e7f418db6c68ef73776d37, type: 3}
   - {fileID: 3466357195927029079, guid: 17f90c9b92f534720a8bf87a9011ab0e, type: 3}
+  decorationLayout: 2
   trapSeconds: 1.3
   timedDoorSeconds: 5
   buildOnAwake: 1
@@ -10553,7 +10557,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6140896501551550590, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -190.09
+      value: -144
       objectReference: {fileID: 0}
     - target: {fileID: 6140896501551550590, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
       propertyPath: m_LocalRotation.w
