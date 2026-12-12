@@ -41,5 +41,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level-ThornFinal-narges.unity
     guid: 10716fb59dcc82740b5bb7f6195cf9bf
+  - enabled: 1
+    path: Assets/Scenes/Level-Tutorial-narges.unity
+    guid: 1e1a52d7afa539c42b9752bdf3d70d1c
+  - enabled: 1
+    path: Assets/Scenes/Level-Tutorial-v1-narges.unity
+    guid: a159342eb2e4948409b56d79237f1f2b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
