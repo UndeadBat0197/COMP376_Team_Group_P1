@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Main_Menu.unity
+    path: Assets/Scenes/Final_level/Main_Menu.unity
     guid: 4d471485bc16022488953abf08280277
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
@@ -36,10 +36,10 @@ EditorBuildSettings:
     path: Assets/Scenes/Level-platformerFinal-narges.unity
     guid: 7308febbc36643045aa6840a3fd30810
   - enabled: 1
-    path: Assets/Scenes/max/Mushroom_Walk_max.unity
+    path: Assets/Scenes/Final_level/Mushroom_Walk_max.unity
     guid: 6ee2e452d877a1544abbac5119585422
   - enabled: 1
-    path: Assets/Scenes/Level-ThornFinal-narges.unity
+    path: Assets/Scenes/Final_level/Level-ThornFinal-narges.unity
     guid: 10716fb59dcc82740b5bb7f6195cf9bf
   - enabled: 0
     path: Assets/Scenes/Level-Tutorial-narges.unity
@@ -48,10 +48,10 @@ EditorBuildSettings:
     path: Assets/Scenes/Level-Tutorial-v1-narges.unity
     guid: a159342eb2e4948409b56d79237f1f2b
   - enabled: 1
-    path: Assets/Scenes/Level-ForestBackstory-narges.unity
+    path: Assets/Scenes/Final_level/Level-ForestBackstory-narges.unity
     guid: e6c6a9a62e42407bab59858b7597bc16
   - enabled: 1
-    path: Assets/Scenes/Level-Tutorial-v2-narges.unity
+    path: Assets/Scenes/Final_level/Level-Tutorial-v2-narges.unity
     guid: 7f497e7d2483afa438ff714c3217efe8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

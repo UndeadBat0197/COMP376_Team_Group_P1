@@ -192798,8 +192798,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 251562699}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.16018228, y: 0, z: 0, w: 0.9870875}
-  m_LocalPosition: {x: 0, y: 21.16, z: -81.8}
+  m_LocalRotation: {x: 0.2895346, y: -0.000000011815784, z: 0.000000003574169, w: 0.95716757}
+  m_LocalPosition: {x: 0, y: 23.827816, z: -81.31134}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -934782,10 +934782,6 @@ PrefabInstance:
       value: Third Person Camera
       objectReference: {fileID: 0}
     - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: Lens.FieldOfView
-      value: 90
-      objectReference: {fileID: 0}
-    - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: Target.TrackingTarget
       value: 
       objectReference: {fileID: 1578901342}
@@ -934795,27 +934791,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 21.16
+      value: 23.827816
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -81.8
+      value: -81.31134
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9870875
+      value: 0.9571676
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.16018225
+      value: 0.2895346
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.000000011815783
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: 0.0000000035741683
       objectReference: {fileID: 0}
     - target: {fileID: 8581768346924338564, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

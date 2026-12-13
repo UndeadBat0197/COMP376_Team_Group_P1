@@ -369691,25 +369691,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2928860200404119464, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: TrackerSettings.PositionDamping.x
-      value: 0.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 2928860200404119464, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: TrackerSettings.PositionDamping.y
-      value: 0.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 2928860200404119464, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: TrackerSettings.PositionDamping.z
-      value: 0.15
-      objectReference: {fileID: 0}
     - target: {fileID: 3255240660138223327, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: m_Name
       value: Third Person Camera
-      objectReference: {fileID: 0}
-    - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: Lens.FieldOfView
-      value: 85
       objectReference: {fileID: 0}
     - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: Target.TrackingTarget
