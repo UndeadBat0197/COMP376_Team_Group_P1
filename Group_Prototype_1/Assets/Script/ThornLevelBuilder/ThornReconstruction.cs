@@ -305,6 +305,7 @@ public sealed class ThornReconstruction : MonoBehaviour
         if (!configured || finished || finalCinematic || busy || Time.timeScale <= 0f) return;
         if (GameManager.Instance != null && !GameManager.Instance.IsPlayingLevel) return;
         string hint = remaining.Count == 0 ? "Reach the end of the trunk!" : notice != null && Time.time < noticeUntil ? notice : null;
-        ForestAcornHUD.Draw(collectedAcorns,totalAcorns,$"Maze {mazeTotals[next]-remaining.Count}/{mazeTotals[next]}",hint);
+        // Thorn Trunks is an interior maze: use the tutorial's cream, outlined top-centre instructions.
+        ForestAcornHUD.Draw(collectedAcorns,totalAcorns,$"Maze {mazeTotals[next]-remaining.Count}/{mazeTotals[next]}",hint,true,true);
     }
 }

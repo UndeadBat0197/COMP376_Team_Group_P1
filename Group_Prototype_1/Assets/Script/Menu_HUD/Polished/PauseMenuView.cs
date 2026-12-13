@@ -25,6 +25,8 @@ public class PauseMenuView : MonoBehaviour
     private ForestTutorialV2 tutorial;
     private string resultTitle;
     private System.Action resultAction;
+    private int nextLevelIndex=-1;
+    private Button nextLevelButton;
     private bool IsResult => !string.IsNullOrEmpty(resultTitle);
 
     private CanvasGroup group;
@@ -92,6 +94,12 @@ public class PauseMenuView : MonoBehaviour
         GameUIStyle.Stretch(root);
         var view = root.gameObject.AddComponent<PauseMenuView>();
         view.resultTitle = title; view.resultAction = retry;
+        if(title=="YOU WIN") {
+            var active=SceneManager.GetActiveScene();
+            if(string.Equals(active.name,"Mushroom_Walk_max",System.StringComparison.OrdinalIgnoreCase))
+                view.resultTitle="GAME COMPLETE";
+            else view.nextLevelIndex=FindNextLevel(active);
+        }
         view.Build(root); root.gameObject.SetActive(false); return view;
     }
 
@@ -169,9 +177,9 @@ public class PauseMenuView : MonoBehaviour
     void BuildHeader()
     {
         TextMeshProUGUI title = GameUIStyle.Label(
-            card, "Title", IsResult ? resultTitle : startMode ? "READY?" : "PAUSED", 84f, GameUIStyle.Cream, FontStyles.Bold);
+            card, "Title", IsResult ? resultTitle : startMode ? "READY?" : "PAUSED", resultTitle=="GAME COMPLETE"?52f:84f, GameUIStyle.Cream, FontStyles.Bold);
         Place(title.rectTransform, 40f, 100f);
-        title.characterSpacing = 14f;
+        title.characterSpacing = resultTitle=="GAME COMPLETE"?3f:14f;
 
         TextMeshProUGUI level = GameUIStyle.Label(
             card, "Level", LevelDisplayName().ToUpperInvariant(), 26f,
@@ -248,9 +256,11 @@ public class PauseMenuView : MonoBehaviour
 
         if (HasRotation) BuildRotationSelector(list);
 
+        if(nextLevelIndex>=0)
+            nextLevelButton=GameUIStyle.MakeButton(list,"Next Level Button","Next Level",size,NextLevel,true);
         resumeButton = GameUIStyle.MakeButton(
             list, IsResult ? "Retry Button" : startMode ? "Start Game Button" : "Resume Button",
-            IsResult ? (resultTitle == "YOU DIED" ? "Try Again" : "Restart") : startMode ? "Start Game" : "Resume", size, Resume, true);
+            IsResult ? (resultTitle == "YOU DIED" ? "Try Again" : "Restart") : startMode ? "Start Game" : "Resume", size, Resume, nextLevelIndex<0);
 
         if (!startMode && !IsResult)
             GameUIStyle.MakeButton(list, "Restart Button", "Restart", size, Restart);
@@ -483,7 +493,7 @@ public class PauseMenuView : MonoBehaviour
         RefreshRotationSelector();
         FitCard(false);
         StartCoroutine(Intro());
-        Select(resumeButton);
+        Select(nextLevelButton!=null?nextLevelButton:resumeButton);
     }
 
     void OnDisable()
@@ -657,6 +667,49 @@ public class PauseMenuView : MonoBehaviour
         card.anchoredPosition = Vector2.zero;
     }
 
+    static int FindNextLevel(Scene active)
+    {
+        string target=string.Equals(active.name,"Level-Tutorial-v2-narges",System.StringComparison.OrdinalIgnoreCase)?"Level-ThornFinal-narges":
+            string.Equals(active.name,"Level-ThornFinal-narges",System.StringComparison.OrdinalIgnoreCase)?"Mushroom_Walk_max":null;
+        if(target==null) return -1;
+        string folder=System.IO.Path.GetDirectoryName(active.path)?.Replace('\\','/');
+        int fallback=-1, matches=0;
+        for(int i=0;i<SceneManager.sceneCountInBuildSettings;i++) {
+            string path=SceneUtility.GetScenePathByBuildIndex(i);
+            if(!string.Equals(System.IO.Path.GetFileNameWithoutExtension(path),target,System.StringComparison.OrdinalIgnoreCase)) continue;
+            if(string.Equals(System.IO.Path.GetDirectoryName(path)?.Replace('\\','/'),folder,System.StringComparison.OrdinalIgnoreCase)) return i;
+            fallback=i; matches++;
+        }
+        if(matches==1)return fallback;
+        Debug.LogWarning("Next Level: add the intended "+target+" scene to the active Build Profile (avoid ambiguous duplicates).");
+        return -1;
+    }
+    void NextLevel()
+    {
+        if(leaving || nextLevelIndex<0 || !CanAnimate) return;
+        StartCoroutine(LoadNextLevel());
+    }
+    IEnumerator LoadNextLevel()
+    {
+        leaving=true;
+        group.interactable=false;
+        var label=nextLevelButton!=null?nextLevelButton.GetComponentInChildren<TextMeshProUGUI>():null;
+        if(label!=null)label.text="Loading...";
+        PlayerPrefs.DeleteKey("SkipStartMenu");
+        PlayerPrefs.Save();
+        // Keep the result card visible while loading, instead of fading to black.
+        yield return null;
+        var operation=SceneManager.LoadSceneAsync(nextLevelIndex,LoadSceneMode.Single);
+        if(operation==null) {
+            leaving=false; group.interactable=true;
+            if(label!=null) label.text="Next Level";
+            yield break;
+        }
+        // Unpause after the new scene activates; its own start menu will pause it.
+        // The departing scene's tutorial OnDestroy and incoming GameManager
+        // initialize the clock, so do not unfreeze gameplay behind this card.
+        while(!operation.isDone) yield return null;
+    }
     void MainMenu()
     {
         if (leaving)

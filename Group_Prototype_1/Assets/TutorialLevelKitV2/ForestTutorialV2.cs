@@ -66,7 +66,6 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     const float OutsideFov = 60f, InsideFov = 90f;
     const float AcornScale = 1.25f;
     const string MushroomWarning = "Avoid touching the mushrooms. They will throw you off the trunk!";
-    const string FinalApproach = "Rotation practice: use Q / E or Mouse 1 / 2 to collect the acorns as they appear, one by one.";
     int trailIndex;
     bool trailStarted;
     int mushroomStage = -1;
@@ -79,6 +78,20 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     PauseMenuView startView, pauseView, deathView, victoryView;
     int stage, page; // page 0 story, 1 instructions, 2 gameplay, 3 pause, 4 win
     bool inside, aligned, busy, ready;
+    bool cameraLessonShown, cameraLessonDone, moveLessonDone, rotationLessonDone, jumpLessonDone;
+    [Header("Intro lesson pacing")]
+    [Min(.5f)] public float introWalkPracticeSeconds = 2.5f;
+    float introWalkSeconds, introExploreElapsed, introJumpBaseline;
+    bool introWalkSampleValid, introReachedPracticeBoundary;
+    Vector3 introPreviousPosition;
+    bool introRotationPressed, previousMouseInput;
+    float lookInput, lookAngle, introTurnStart, mazeHintUntil;
+    Quaternion previousLook;
+    HealthUI mazeHealthUI;
+    Canvas mazeHealthCanvas;
+    const float MazeHintSeconds = 6f;
+    bool IntroPending => stage==0 && InMushroomSection && !inside &&
+        (!moveLessonDone || !rotationLessonDone || !cameraLessonDone || !jumpLessonDone);
     string note = "";
     float noteUntil;
     float footOffset, checkpointAngle;
@@ -105,6 +118,20 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         var nearest = player.GetComponent<NearestRespawn>();
         if(nearest) nearest.enabled=false;
         health.onDeath=PlayerHealth.DeathAction.Respawn;
+        health.maxHealth=3f;
+        health.invincibilityTime=Mathf.Max(1.25f,health.invincibilityTime);
+        // Reuse the exact HealthUI implementation and prefab styling used by ThornFinal.
+        // It builds a separate canvas in Start. Only this tutorial controls that canvas's visibility.
+        mazeHealthUI=health.GetComponent<HealthUI>();
+        foreach(var ui in FindObjectsByType<HealthUI>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+            if(ui.gameObject.scene==gameObject.scene) ui.enabled=ui==mazeHealthUI;
+        if(!mazeHealthUI)
+        {
+            mazeHealthUI=health.gameObject.AddComponent<HealthUI>();
+            mazeHealthUI.screenMargin=new Vector2(50f,50f); // shared player prefab
+        }
+        mazeHealthUI.playerHealth=health;
+        mazeHealthUI.enabled=true;
         if(health.onDied==null) health.onDied=new UnityEngine.Events.UnityEvent();
         footOffset = player.enabled && player.bounds.size.y > .01f ? player.transform.position.y - player.bounds.min.y : (player.height * .5f - player.center.y)*Mathf.Abs(player.transform.lossyScale.y);
         crownScales = new Vector3[crown == null ? 0 : crown.Length];
@@ -165,6 +192,8 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         start.y=OutsidePos(first,0).y;
         SetCheckpoint(start,0);
         rotator.SnapTo(0f);
+        // Rotation cannot be skipped or triggered before the first movement lesson.
+        rotator.disablePlayerInput=IntroPending;
         health.Respawn(); Physics.SyncTransforms();
         if(health.onDied==null) health.onDied=new UnityEngine.Events.UnityEvent();
         health.onDied.AddListener(OnHealthDeath);
@@ -183,7 +212,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         if(UnityEngine.EventSystems.EventSystem.current==null) new GameObject("EventSystem",typeof(UnityEngine.EventSystems.EventSystem),typeof(UnityEngine.EventSystems.StandaloneInputModule));
         startView=PauseMenuView.CreateTutorial(root.transform,this,true);
         pauseView=PauseMenuView.CreateTutorial(root.transform,this);
-        deathView=PauseMenuView.CreateResult(root.transform,"YOU DIED",ResumeFromMenu);
+        // Tutorial mistakes respawn immediately instead of opening a modal death screen.
         victoryView=PauseMenuView.CreateResult(root.transform,"YOU WIN",Reload);
     }
     void SyncMenus()
@@ -242,7 +271,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         health.respawnPoint=respawnPoint;
         checkpointAngle=angle; rotator.checkpointAngle=angle;
     }
-    void OnHealthDeath() { AfterDeath(); ShowDeathMenu(); }
+    void OnHealthDeath() { AfterDeath(); }
     void AfterDeath()
     {
         // Cancel outstanding pushes before teleporting; otherwise the coroutine
@@ -253,7 +282,17 @@ public sealed class ForestTutorialV2 : MonoBehaviour
                     hazard.StopAllCoroutines();
         rotator.SnapTo(checkpointAngle);
         Physics.SyncTransforms();
-        aligned=false; rotator.disablePlayerInput=false;
+        aligned=false;
+        if(IntroPending)
+        {
+            // Never count a checkpoint teleport as walking or an interrupted jump as success.
+            introWalkSampleValid=false;
+            if(!rotationLessonDone) introRotationPressed=false;
+            if(!cameraLessonDone) cameraLessonShown=false;
+            if(!jumpLessonDone) introJumpBaseline=movement.LastJumpTime;
+        }
+        rotator.disablePlayerInput=IntroPending?(!moveLessonDone || rotationLessonDone):
+            (!inside && sections[stage].Hollow && !sections[stage].healed);
         if(inside && !sections[stage].healed) SetHatches(sections[stage],true,true);
         health.respawnPoint=respawnPoint;
         HideTrailTarget();
@@ -546,42 +585,65 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         target.gameObject.SetActive(true);
         Debug.Log($"Forest Tutorial: acorn {trailIndex+1}/{trail.Count}, gap {slot+1}/{trailSlots.Count}, {distance} gap(s) {(direction>0?"right":"left")} of fox.",this);
     }
+    // Use the rotator's real input bindings. Q / Mouse 1 increases the Z angle,
+    // E / Mouse 2 decreases it. Simultaneous opposite inputs are not a valid lesson action.
+    int RotationPress()
+    {
+        bool mouseAllowed=rotator.enableMouseRotation &&
+            (UnityEngine.EventSystems.EventSystem.current==null ||
+             !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject());
+        bool left=Input.GetKeyDown(rotator.turnLeftKey) ||
+            (mouseAllowed && Input.GetKeyDown(rotator.mouseTurnLeftKey));
+        bool right=Input.GetKeyDown(rotator.turnRightKey) ||
+            (mouseAllowed && Input.GetKeyDown(rotator.mouseTurnRightKey));
+        return left==right?0:(left?1:-1);
+    }
+    int ExpectedTrailTurn => TrailSteps[trailIndex % TrailSteps.Length]>0?1:-1;
+    string ExpectedTrailPrompt => ExpectedTrailTurn>0?"Press Q or Mouse 1":"Press E or Mouse 2";
     void CollectTrail()
     {
         if(!trailStarted || TrailRemaining<=0) return;
-        // Never run pickup testing from outside the longitudinal lane. On every
-        // fresh entry reselect from the fox's CURRENT nearest opening while
-        // keeping the original fixed sequence index and maximum two-gap step.
+        // The complete second mushroom formation is the activation zone.
         if(!InTrailLane(sections[stage])) { HideTrailTarget(); return; }
         if(!trailLaneOccupied)
         {
             trailLaneOccupied=true;
             noteUntil=0f;
-            RevealTrailTarget();
-            return; // Never collect a newly revealed target on the entry frame.
+            return; // Show the requested key before accepting the next press.
         }
         var a=trail[trailIndex];
         if(!a) return;
-        if(!a.gameObject.activeSelf) { RevealTrailTarget(); return; }
+        int pressed=RotationPress();
+        if(pressed!=0 && pressed!=ExpectedTrailTurn)
+        {
+            // Wrong direction: keep the same sequence step but hide the target.
+            // Next correct press generates a target from the fox's new position.
+            a.gameObject.SetActive(false);
+            trailTargetUnavailable=false;
+            return;
+        }
+        if(!a.gameObject.activeSelf)
+        {
+            if(pressed==ExpectedTrailTurn) RevealTrailTarget();
+            return;
+        }
         if(!CollectOne(a,player.bounds)) return;
         trailIndex++;
-        if(TrailRemaining>0) RevealTrailTarget();
+        // The next acorn must be earned by a NEW correct input, not auto-revealed.
         noteUntil=0f;
     }
     string TrailHint()
     {
-        if(TrailRemaining<=0) return "Rotate the tree to align the platforms and jump across.";
-        if(!InTrailLane(sections[stage])) return "Use Q / E or Mouse 1 / 2. Enter the second mushroom area to reveal the next acorn.";
-        if(trailTargetUnavailable || !trail[trailIndex].gameObject.activeSelf)
-            return "Move to an opening to reveal the next acorn.";
+        if(TrailRemaining<=0) return "Rotation practice complete. Move forward to the next set of platforms.";
+        if(!InTrailLane(sections[stage])) return "Return to the second mushroom set to continue.";
+        if(trailTargetUnavailable) return "Move to another opening. " + ExpectedTrailPrompt;
+        if(!trail[trailIndex].gameObject.activeSelf) return ExpectedTrailPrompt;
         Transform a=trail[trailIndex];
         Vector3 radial=a.position-sections[stage].root.position;
         Vector3 foxRadial=player.bounds.center-sections[stage].root.position;
         float turn=Mathf.DeltaAngle(GapAngle(foxRadial),GapAngle(radial));
-        // Q adds positive Z rotation, bringing a right-side target upward.
-        // E subtracts it. Display only the currently relevant key.
         if(Mathf.Abs(turn)<12f) return "Jump to collect the acorn.";
-        return turn>0?"Press Q or Mouse 1":"Press E or Mouse 2";
+        return ExpectedTrailPrompt;
     }
     // Register once, including children of inactive groups. A disabled group is
     // not a collected acorn: only the individual pickup's activeSelf matters.
@@ -687,7 +749,10 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         // waiting for world Y=-30. Inside: allow the full hollow floor depth.
         // Use a conservative exterior limit to preserve lower custom platforms.
         float fallY=s.root.position.y+(inside?-innerRadius-3.5f:-2f);
-        if(player.transform.position.y < fallY && !health.IsDead) { RespawnNow(); ShowDeathMenu(); return; }
+        if(player.transform.position.y < fallY && !health.IsDead) { RespawnNow(); return; }
+        // While a mandatory introductory action is outstanding, do not advance
+        // checkpoints, collect acorns or transition to another section.
+        if(UpdateIntroLessons()) return;
         Collect(inside?s.insideAcorns:s.outsideAcorns);
         if(!inside) CollectGap(stage);
         if(!inside && InMushroomSection)
@@ -793,6 +858,9 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     {
         // No scripted movement, rotation snap, teleport or input freeze.
         inside=true; aligned=false;
+        rotator.disablePlayerInput=false;
+        mazeHintUntil=Time.time+MazeHintSeconds;
+        health.Heal(health.maxHealth);
         ApplyTraversalSettings();
         if(s.entryMarker) s.entryMarker.SetActive(false);
         if(s.landingPlatform) s.landingPlatform.SetActive(true);
@@ -906,6 +974,9 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         if(joinSound)AudioSource.PlayClipAtPoint(joinSound,next.root.position);
         yield return new WaitForSeconds(joinHold);
         stage=nextIndex; inside=false; aligned=false;
+        // In the authored scene the entrance marker is at the top at angle zero.
+        // Realign while the camera is already overhead and movement is frozen.
+        if(next.Hollow && !next.healed) yield return Align(alignmentDuration);
         SetCheckpoint(OutsidePos(next,-next.length/2+(next.Hollow?1.5f:3f)),rotator.CurrentAngle);
         // The final plain trunk is the finish. Keep the camera and player frozen
         // and continue directly from the connection into restoration.
@@ -917,7 +988,8 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         yield return CameraTo(savedCamPos,savedCamRot,cameraTravel,savedOrtho);
         view.farClipPlane=savedFar;
         for(int i=0;i<cameraDrivers.Length;i++)if(cameraDrivers[i])cameraDrivers[i].enabled=driverStates[i];
-        Release();
+        // Keep the entry hole facing up until the fox has actually entered it.
+        Release(next.Hollow && !next.healed);
         ApplyTraversalSettings();
         if(InMushroomSection && trail.Count>0) Notice(MushroomWarning);
         else noteUntil=0f;
@@ -938,26 +1010,139 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         }
         yield return new WaitForSeconds(finalHold); page=4; busy=false; SyncMenus(); SetPaused(true);
     }
+    // Keep the mandatory lessons on the empty starting pipe. A runner who
+    // reaches the edge of the practice space can still finish the movement
+    // lesson without being required to walk back and forth.
+    bool LimitIntroForwardTravel()
+    {
+        var s=sections[stage];
+        if(!s.obstacles || practiceLaneHalfWidth<=0f || !player.enabled) return false;
+        float limit=s.root.position.z+MushroomStartZ(false)-1.5f;
+        float excess=player.bounds.max.z-limit;
+        if(excess<=0f) return false;
+        player.Move(Vector3.back*excess);
+        return true;
+    }
+    bool UpdateIntroLessons()
+    {
+        if(!IntroPending) return false;
+        if(!moveLessonDone)
+        {
+            movement.enabled=true;
+            rotator.disablePlayerInput=true;
+            introExploreElapsed+=Time.deltaTime;
+            bool wasd=Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||
+                Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D);
+            introReachedPracticeBoundary |= LimitIntroForwardTravel();
+            Vector3 current=player.transform.position;
+            Vector3 moved=current-introPreviousPosition; moved.y=0f;
+            if(introWalkSampleValid && wasd && movement.IsGroundedForAnimation &&
+                moved.sqrMagnitude>.000001f)
+                introWalkSeconds+=Time.deltaTime;
+            introPreviousPosition=current;
+            introWalkSampleValid=true;
+            float target=Mathf.Max(.5f,introWalkPracticeSeconds);
+            // Give the player the full practice window even if they run to
+            // the end of the empty pipe early. Wait for stable footing before
+            // disabling locomotion for the rotation demonstration.
+            bool practiced=introWalkSeconds>=target ||
+                (introReachedPracticeBoundary && introWalkSeconds>=Mathf.Min(.75f,target) && introExploreElapsed>=target);
+            if(practiced && movement.IsGroundedForAnimation)
+            {
+                moveLessonDone=true;
+                introRotationPressed=false;
+                movement.enabled=false;
+                rotator.disablePlayerInput=false;
+                rotator.SnapTo(rotator.CurrentAngle);
+            }
+            return true;
+        }
+        // Keep locomotion locked while demonstrating rotation and camera look.
+        if(!rotationLessonDone)
+        {
+            movement.enabled=false;
+            rotator.disablePlayerInput=false;
+            if(!introRotationPressed && RotationPress()!=0)
+            {
+                introRotationPressed=true;
+                introTurnStart=rotator.CurrentAngle;
+            }
+            if(introRotationPressed && Mathf.Abs(Mathf.DeltaAngle(introTurnStart,rotator.CurrentAngle))>=12f)
+            {
+                rotationLessonDone=true;
+                rotator.SnapTo(rotator.CurrentAngle);
+                rotator.disablePlayerInput=true;
+                cameraLessonShown=false;
+            }
+            return true;
+        }
+        rotator.disablePlayerInput=true;
+        if(!cameraLessonDone)
+        {
+            movement.enabled=false;
+            if(!cameraLessonShown)
+            {
+                cameraLessonShown=true;
+                previousLook=view.transform.rotation;
+                lookInput=lookAngle=0f; previousMouseInput=false;
+            }
+            float input=Mathf.Abs(Input.GetAxisRaw("Mouse X"))+Mathf.Abs(Input.GetAxisRaw("Mouse Y"));
+            bool mouseMoved=input>.01f;
+            if(mouseMoved) lookInput+=input;
+            if(mouseMoved || previousMouseInput) lookAngle+=Quaternion.Angle(previousLook,view.transform.rotation);
+            previousMouseInput=mouseMoved;
+            previousLook=view.transform.rotation;
+            if(lookInput>=1f && lookAngle>=8f)
+            {
+                cameraLessonDone=true;
+                // Ignore jumps performed before the dedicated jump prompt.
+                introJumpBaseline=movement.LastJumpTime;
+                movement.enabled=true;
+            }
+            return true;
+        }
+        // The movement controller exposes LastJumpTime only when a jump
+        // actually succeeds. Wait for the landing as well, not just Space.
+        movement.enabled=true;
+        LimitIntroForwardTravel();
+        if(movement.LastJumpTime>introJumpBaseline && movement.IsGroundedForAnimation &&
+            Time.time-movement.LastJumpTime>.15f)
+        {
+            jumpLessonDone=true;
+            rotator.disablePlayerInput=false;
+        }
+        return true;
+    }
     string Hint(Section s)
     {
-        if(Time.unscaledTime<noteUntil)return note;
-        if(inside) return "Rotate the trunk to find a safe path between the thorns.";
-        if(s.Hollow&&!s.healed)return "Rotate the entrance upwards with Q / E or Mouse 1 / 2, then jump inside.";
-        if(InMushroomSection && trail.Count>0 && TrailRemaining>0)
+        if(IntroPending)
         {
-            if(trailStarted) return TrailHint();
+            if(!moveLessonDone) return "Use WASD to move.";
+            if(!rotationLessonDone) return "Use Q / E or Mouse 1 / 2 to rotate the tree.";
+            if(!cameraLessonDone) return "Move the mouse to look around.";
+            return "Press Space to jump.";
+        }
+        if(Time.unscaledTime<noteUntil)return note;
+        if(inside) return Time.time<mazeHintUntil?"Rotate the trunk to find a safe path between the thorns.":"";
+        if(s.Hollow&&!s.healed)return "Jump through the entrance hole on top of the trunk.";
+        if(InMushroomSection && trail.Count>0)
+        {
             float z=s.root.InverseTransformPoint(player.bounds.center).z;
-            if(stage==0 && mushroomCheckpoint==0 && z<MushroomStartZ(false)-2.5f)
-                return "Use WASD to move and Space to jump. Q / E or Mouse 1 / 2 rotates the tree.";
-            if(Count(s.outsideAcorns)>0)
-                return z<MushroomStartZ(false)-.75f?MushroomWarning:PracticeInstruction;
-            return FinalApproach;
+            if(TrailRemaining>0)
+            {
+                if(trailStarted) return TrailHint();
+                if(Count(s.outsideAcorns)>0)
+                    return z<MushroomStartZ(false)-.75f?
+                        (z<MushroomStartZ(false)-8f?"Move forward towards the mushrooms.":MushroomWarning):PracticeInstruction;
+                return "Practice complete. Move forward to the next mushroom set.";
+            }
+            if(z<s.length*.5f-1f) return "Rotation practice complete. Move forward to the next set of platforms.";
         }
         if(stage==0 && !InMushroomSection && player.transform.position.z<s.root.position.z+s.length/2-4f)
             return "Use WASD to move and Space to jump. Q / E or Mouse 1 / 2 rotates the tree.";
         if(stage+1==mushroomStage && player.transform.position.z>=sections[stage+1].root.position.z-sections[stage+1].length*.5f-8f)
             return MushroomWarning;
-        if(stage+1<sections.Length) return GapRemaining()>0?"Rotate and jump across the platforms. Collect the acorns along the way.":"Rotate the tree to align the platforms and jump across.";
+        if(stage+1<sections.Length) return GapRemaining()>0?"Rotate and jump across the platforms. Collect the acorns along the way.":"Adjust your camera to see the next platform. Rotate and jump across.";
         return "Restoring the tree.";
     }
     string LocalCounter(Section s)
@@ -969,11 +1154,22 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         return $"Set 1  {practiceTotal-Count(s.outsideAcorns)}/{practiceTotal}";
     }
     void Reload(){Time.timeScale=1;AudioListener.pause=false;SceneManager.LoadScene(gameObject.scene.buildIndex);}
+    void LateUpdate()
+    {
+        if(!ready) return;
+        // HealthUI creates the same named canvas as in Level 2 during Start.
+        // Cache that canvas once; never change health UI in any other scene.
+        if(!mazeHealthCanvas)
+            foreach(var c in FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                if(c.gameObject.scene==gameObject.scene && c.name=="Health UI Canvas")
+                { mazeHealthCanvas=c; break; }
+        if(mazeHealthCanvas) mazeHealthCanvas.enabled=inside && page==2 && !busy;
+    }
     void OnGUI()
     {
         if(!ready || busy || page!=2) return;
         var s=sections[stage];
-        ForestAcornHUD.Draw(levelTotal-TotalRemaining(),levelTotal,LocalCounter(s),Hint(s));
+        ForestAcornHUD.Draw(levelTotal-TotalRemaining(),levelTotal,LocalCounter(s),Hint(s),true,inside);
     }
 #if UNITY_EDITOR
     void DebugCompleteBefore(int target)
@@ -989,9 +1185,13 @@ public sealed class ForestTutorialV2 : MonoBehaviour
             DebugComplete(sections[n-1]);
         }
         stage=target;inside=false;aligned=false;
+        // Debug previews intentionally bypass the mandatory onboarding.
+        moveLessonDone=rotationLessonDone=cameraLessonDone=jumpLessonDone=true;
+        movement.enabled=true;
         ApplyTraversalSettings();
-        rotator.SnapTo(0);rotator.disablePlayerInput=false;
+        rotator.SnapTo(0);
         var s=sections[stage];
+        rotator.disablePlayerInput=s.Hollow && !s.healed;
         SetCheckpoint(OutsidePos(s,-s.length/2+(s.Hollow?1.5f:3f)),0);
         health.Respawn();Physics.SyncTransforms();
     }
