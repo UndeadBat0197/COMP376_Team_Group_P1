@@ -109,7 +109,7 @@ MonoBehaviour:
       Height: 3
     Bottom:
       Radius: 6.5
-      Height: 0
+      Height: -5
     SplineCurvature: 0.5
   RecenteringTarget: 2
   HorizontalAxis:
@@ -125,7 +125,7 @@ MonoBehaviour:
   VerticalAxis:
     Value: 17.5
     Center: 17.5
-    Range: {x: -10, y: 45}
+    Range: {x: -45, y: 45}
     Wrap: 0
     Recentering:
       Enabled: 0
