@@ -24,12 +24,12 @@ public sealed class ThornReconstruction : MonoBehaviour
     [Header("Final blooming cinematic")]
     public Transform[] bloomBranches = new Transform[4];
     public Transform finalCameraPose;
-    public float bloomDuration = 0.65f, bloomInterval = 0.2f, finalHold = 2.5f;
+    public float bloomDuration = 0.35f, bloomInterval = 0.05f, finalHold = 1.2f;
     public float finalCameraPadding = 35f;
     public AudioClip bloomSound;
     [Header("Final tree alignment")]
     public Transform bloomTreeRoot; // Optional: defaults to the shared trunk parent.
-    [Min(0f)] public float bloomAlignmentDuration = 1.5f;
+    [Min(0f)] public float bloomAlignmentDuration = 0.8f;
     Quaternion originalBloomTreeRotation;
     Vector3[] bloomScales;
     bool finalCinematic;
@@ -127,7 +127,103 @@ public sealed class ThornReconstruction : MonoBehaviour
     }
     int next;
     bool busy;
-    void LateUpdate() { UpdateAnchors(); }
+    [Header("First trunk entrance assist")]
+    [Tooltip("Optional override. Otherwise the original ProBuilder entrance mesh is located automatically.")]
+    public MeshCollider entranceAssistPipe;
+    [Tooltip("Centre of the aperture in the entrance mesh's local coordinates.")]
+    public Vector3 entranceAssistLocalCenter = new Vector3(.38f, 11.25f, -3.3f);
+    public Vector2 entranceAssistHalfSize = new Vector2(2.625f, 2.7f);
+    bool entranceAssistSearched;
+
+    void LateUpdate()
+    {
+        UpdateAnchors();
+        TryAssistFirstEntrance();
+    }
+
+    void TryAssistFirstEntrance()
+    {
+        if (!configured || finished || busy || next != 0 || Time.timeScale <= 0f ||
+            player == null || !player.enabled || trunks == null || trunks.Length == 0 || trunks[0] == null)
+            return;
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlayingLevel) return;
+        var movement = player.GetComponent<ThirdPersonMovement>();
+        var health = player.GetComponent<PlayerHealth>();
+        if (movement == null || !movement.enabled || movement.VerticalSpeed > .5f ||
+            (health != null && health.IsDead)) return;
+        if (!entranceAssistSearched)
+        {
+            entranceAssistSearched = true;
+            if (entranceAssistPipe == null)
+            {
+                Transform pipes = trunks[0].Find("Original wooden pipes");
+                if (pipes != null)
+                    foreach (var mesh in pipes.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        if (mesh.sharedMesh == null) continue;
+                        // The archived Level-ThornFinal-narges has a unique edited
+                        // ProBuilder mesh here. Do not use an ordinary solid pipe.
+                        if (mesh.sharedMesh.name.StartsWith("pb_Mesh431442") ||
+                            (mesh.gameObject.name == "New Game Object" &&
+                             Mathf.Abs(mesh.transform.localPosition.z + 45f) < .2f))
+                        { entranceAssistPipe = mesh; break; }
+                    }
+            }
+        }
+        if (entranceAssistPipe == null || !entranceAssistPipe.enabled ||
+            !entranceAssistPipe.gameObject.activeInHierarchy) return;
+        Transform pipe = entranceAssistPipe.transform;
+        // Only assist a hole that is facing upwards, never pull the fox
+        // sideways through a solid wall or automatically rotate the tree.
+        if (Vector3.Dot(pipe.up, Vector3.up) < .975f) return;
+        Vector3 opening = pipe.TransformPoint(entranceAssistLocalCenter);
+        Bounds body = player.bounds;
+        Vector3 local = pipe.InverseTransformPoint(new Vector3(body.center.x, opening.y, body.center.z));
+        float dx = (local.x - entranceAssistLocalCenter.x) / Mathf.Max(.1f, entranceAssistHalfSize.x + .2f);
+        float dz = (local.z - entranceAssistLocalCenter.z) / Mathf.Max(.1f, entranceAssistHalfSize.y + .2f);
+        if (dx * dx + dz * dz > 1f) return;
+        float feet = body.min.y - opening.y;
+        if (feet < -1.2f || feet > .8f) return;
+        // Confirm there is an open vertical passage and a solid lower floor.
+        // The ray is against the authored pipe collider only, not the player.
+        RaycastHit floor;
+        if (!entranceAssistPipe.Raycast(new Ray(opening + Vector3.up * 3f, Vector3.down), out floor, 35f) ||
+            floor.point.y > opening.y - 10f || Vector3.Dot(floor.normal, Vector3.up) < .5f) return;
+        Vector3 footOffset = new Vector3(body.center.x, body.min.y, body.center.z) - player.transform.position;
+        Vector3 centred = new Vector3(opening.x, body.min.y, opening.z) - footOffset;
+        Vector3 destination = floor.point + Vector3.up * .2f - footOffset;
+        StartCoroutine(AssistFirstEntrance(movement, centred, destination));
+    }
+
+    IEnumerator AssistFirstEntrance(ThirdPersonMovement movement, Vector3 centred, Vector3 destination)
+    {
+        busy = true;
+        bool movementWasEnabled = movement.enabled;
+        bool rotatorWasEnabled = rotator != null && rotator.enabled;
+        var tree = rotator as TreeRotator;
+        if (tree != null) tree.SnapTo(tree.CurrentAngle);
+        if (rotator != null) rotator.enabled = false;
+        movement.enabled = false;
+        player.enabled = false;
+        yield return MoveEntranceFox(centred, .16f);
+        yield return MoveEntranceFox(destination, .68f);
+        Physics.SyncTransforms();
+        player.enabled = true;
+        movement.enabled = movementWasEnabled;
+        if (rotator != null) rotator.enabled = rotatorWasEnabled;
+        busy = false;
+    }
+
+    IEnumerator MoveEntranceFox(Vector3 destination, float duration)
+    {
+        Vector3 from = player.transform.position;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            player.transform.position = Vector3.Lerp(from, destination, Mathf.SmoothStep(0f, 1f, t / duration));
+            yield return null;
+        }
+        player.transform.position = destination;
+    }
     void UpdateAnchors()
     {
         if (trunks == null) return;
@@ -306,6 +402,6 @@ public sealed class ThornReconstruction : MonoBehaviour
         if (GameManager.Instance != null && !GameManager.Instance.IsPlayingLevel) return;
         string hint = remaining.Count == 0 ? "Reach the end of the trunk!" : notice != null && Time.time < noticeUntil ? notice : null;
         // Thorn Trunks is an interior maze: use the tutorial's cream, outlined top-centre instructions.
-        ForestAcornHUD.Draw(collectedAcorns,totalAcorns,$"Maze {mazeTotals[next]-remaining.Count}/{mazeTotals[next]}",hint,true,true);
+        ForestAcornHUD.Draw(mazeTotals[next] - remaining.Count, mazeTotals[next], $"Maze {next + 1}/{trunks.Length}", hint, true, true);
     }
 }

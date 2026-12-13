@@ -745,6 +745,12 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         }
         if(page!=2 || Time.timeScale==0) return;
         var s=sections[stage];
+        // A natural drop must be recognized before the exterior fall threshold.
+        if(!inside && s.Hollow && !s.healed && CompletelyInside(s))
+        {
+            RegisterNaturalEntry(s);
+            return;
+        }
         // Outside: fall only a short distance below the tree axis instead of
         // waiting for world Y=-30. Inside: allow the full hollow floor depth.
         // Use a conservative exterior limit to preserve lower custom platforms.
@@ -765,11 +771,11 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         {
             if(!inside)
             {
-                // Normal CharacterController movement and gravity handle entry.
-                // Register the transition only once the capsule has cleared the shell.
-                if(CompletelyInside(s))
+                // Prefer an ordinary fall, but assist if the capsule catches on
+                // the rim of the aperture. Never trigger from outside the opening.
+                if(CanAssistEntrance(s))
                 {
-                    RegisterNaturalEntry(s);
+                    StartCoroutine(AssistEntrance(s));
                     return;
                 }
             }
@@ -840,6 +846,52 @@ public sealed class ForestTutorialV2 : MonoBehaviour
                b.max.y < s.root.position.y+innerRadius-.10f &&
                p.y > -innerRadius-.2f &&
                p.x*p.x+p.y*p.y < Mathf.Pow(innerRadius+.15f,2);
+    }
+    // The entrance hatch is intentionally inactive until the fox is inside.
+    // Its authored BoxCollider defines the actual aperture footprint; read its
+    // local size rather than Collider.bounds (empty when inactive).
+    bool CanAssistEntrance(Section s)
+    {
+        if(!player.enabled || health.IsDead || !s.entryMarker ||
+           Mathf.Abs(Mathf.DeltaAngle(rotator.CurrentAngle,0f))>5f ||
+           movement.VerticalSpeed>.5f) return false;
+        Bounds body=player.bounds;
+        Vector3 opening=s.entryMarker.transform.position;
+        float halfX=2.75f, halfZ=2.8f;
+        if(s.safetyHatches)
+        {
+            foreach(var hatch in s.safetyHatches.GetComponentsInChildren<BoxCollider>(true))
+            {
+                Vector3 c=hatch.transform.TransformPoint(hatch.center);
+                if(Mathf.Abs(c.z-opening.z)>3f) continue;
+                Vector3 extent=Vector3.Scale(hatch.size*.5f,hatch.transform.lossyScale);
+                halfX=Mathf.Abs(extent.x); halfZ=Mathf.Abs(extent.z);
+                break;
+            }
+        }
+        // A little overlap tolerance, not a large invisible suction zone.
+        float tolerance=Mathf.Min(.25f,body.extents.x*.25f);
+        if(Mathf.Abs(body.center.x-opening.x)>halfX+tolerance ||
+           Mathf.Abs(body.center.z-opening.z)>halfZ+tolerance) return false;
+        // Only at the upper rim, or when descending onto it. Jumping high
+        // above the trunk and walking along its solid surface do not qualify.
+        float feet=body.min.y-opening.y;
+        return feet>=-1.0f && feet<=.65f;
+    }
+    IEnumerator AssistEntrance(Section s)
+    {
+        Freeze();
+        SetHatches(s,false,true);
+        Vector3 opening=s.entryMarker.transform.position;
+        // Briefly centre the capsule over the aperture, without lifting it.
+        Vector3 centred=player.transform.position;
+        centred.x=opening.x; centred.z=opening.z;
+        yield return MoveFox(centred,.16f);
+        // A short downward fall through the aperture, not an upward pull.
+        yield return MoveFox(InsidePos(s,s.entryZ,s.landingPlatform!=null)+Vector3.right*s.entryX,.68f);
+        // The capsule is below the ceiling before the safety hatch closes.
+        RegisterNaturalEntry(s);
+        Release();
     }
     void SetHatches(Section s,bool entryClosed,bool exitClosed)
     {
@@ -1124,7 +1176,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         }
         if(Time.unscaledTime<noteUntil)return note;
         if(inside) return Time.time<mazeHintUntil?"Rotate the trunk to find a safe path between the thorns.":"";
-        if(s.Hollow&&!s.healed)return "Jump through the entrance hole on top of the trunk.";
+        if(s.Hollow&&!s.healed)return "Move onto the entrance hole to drop inside.";
         if(InMushroomSection && trail.Count>0)
         {
             float z=s.root.InverseTransformPoint(player.bounds.center).z;

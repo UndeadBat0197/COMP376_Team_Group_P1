@@ -639352,13 +639352,16 @@ MonoBehaviour:
   - {fileID: 1309390937}
   - {fileID: 1528832512}
   finalCameraPose: {fileID: 0}
-  bloomDuration: 0.65
-  bloomInterval: 0.2
-  finalHold: 2.5
+  bloomDuration: 0.05
+  bloomInterval: 0.35
+  finalHold: 1.2
   finalCameraPadding: 100
   bloomSound: {fileID: 0}
   bloomTreeRoot: {fileID: 241081002}
-  bloomAlignmentDuration: 1.5
+  bloomAlignmentDuration: 0.8
+  entranceAssistPipe: {fileID: 0}
+  entranceAssistLocalCenter: {x: 0.38, y: 11.25, z: -3.3}
+  entranceAssistHalfSize: {x: 2.625, y: 2.7}
 --- !u!4 &585191442
 Transform:
   m_ObjectHideFlags: 0
