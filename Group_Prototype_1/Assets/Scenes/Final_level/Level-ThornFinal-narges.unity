@@ -934782,10 +934782,6 @@ PrefabInstance:
       value: Third Person Camera
       objectReference: {fileID: 0}
     - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
-      propertyPath: Lens.FieldOfView
-      value: 90
-      objectReference: {fileID: 0}
-    - target: {fileID: 3277103913950036811, guid: 626d584837db92b4e85b75f4e7615798, type: 3}
       propertyPath: Target.TrackingTarget
       value: 
       objectReference: {fileID: 1578901342}
