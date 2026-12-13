@@ -4505,6 +4505,7 @@ GameObject:
   m_Component:
   - component: {fileID: 551456204}
   - component: {fileID: 551456203}
+  - component: {fileID: 551456205}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -4539,6 +4540,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &551456205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 551456202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd94c27a4ff910f44bc38e48726a3dea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MushroomLevelUIInjector
+  levelTitle: MUSHROOM WALK
+  levelSubtitle: Navigate the rotating platforms and reach the goal!
+  controlsMessage: 'WASD - Move
+
+    Space - Jump
+
+    Shift - Run
+
+    Q / E // M1 / M2 - Rotate Obstacles
+
+    ESC - Pause'
+  showIntroMessage: 0
+  introMessage: Write your level intro or story message here.
 --- !u!1001 &551875031
 PrefabInstance:
   m_ObjectHideFlags: 0
