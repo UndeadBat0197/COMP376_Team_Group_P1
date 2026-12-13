@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     private GameObject startMenu;
     private GameObject pauseMenu;
     private PauseMenuView pauseView;
+    private PauseMenuView thornStartView;
     private GameObject winRestartButton;
 
     private bool gameStarted = false;
@@ -32,6 +33,11 @@ public class GameManager : MonoBehaviour
     private bool hasGoal = false;
     private bool isAcornPlatformer;
     private bool isThornReconstruction;
+    private bool isMushroomWalk;
+    private GameObject resultMenu;
+    public const string UnifiedCanvasName = "Forest Level UI";
+    public bool UsesUnifiedMenus => isThornReconstruction || isMushroomWalk;
+    public bool IsPlayingLevel => gameStarted && !gamePaused && !gameWon && !endingInProgress;
     private bool endingInProgress;
     private TreeRotator speedRotator;
     private System.Reflection.FieldInfo durationField;
@@ -61,17 +67,38 @@ public class GameManager : MonoBehaviour
             return;
         }
         float original = (float)durationField.GetValue(speedRotator);
-        selectedHalfTurn = PlayerPrefs.GetFloat(RotationSpeedKey, original);
+        selectedHalfTurn = isThornReconstruction ? original : PlayerPrefs.GetFloat(RotationSpeedKey, original);
+        if (isThornReconstruction) PlayerPrefs.DeleteKey(RotationSpeedKey);
+        if (isThornReconstruction) selectedHalfTurn = Mathf.Clamp(selectedHalfTurn, 3f, 20f);
         durationField.SetValue(speedRotator, selectedHalfTurn);
+    }
+
+    // Only ThornFinal uses the new compact, shared start/pause selector.
+    public bool HasThornRotationSelector => isThornReconstruction && speedRotator != null && durationField != null;
+    public float ThornHalfTurnDuration => selectedHalfTurn;
+    public void ChangeThornRotationSpeed(float delta)
+    {
+        if (HasThornRotationSelector) ChangeRotationSpeed(delta);
     }
 
     void ChangeRotationSpeed(float delta)
     {
         if (speedRotator == null || durationField == null) return;
+        float previous = selectedHalfTurn;
         selectedHalfTurn = Mathf.Clamp(selectedHalfTurn + delta, 3f, 20f);
+        // Preserve interpolation progress if the player pauses halfway through a turn.
+        if (isThornReconstruction && previous > 0f)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var elapsed = speedRotator.GetType().GetField("keyboardTurnElapsed", flags);
+            var active = speedRotator.GetType().GetField("keyboardTurnActive", flags);
+            if (elapsed != null && elapsed.FieldType == typeof(float) && active != null &&
+                active.FieldType == typeof(bool) && (bool)active.GetValue(speedRotator))
+                elapsed.SetValue(speedRotator, (float)elapsed.GetValue(speedRotator) * selectedHalfTurn / previous);
+        }
         durationField.SetValue(speedRotator, selectedHalfTurn);
-        PlayerPrefs.SetFloat(RotationSpeedKey, selectedHalfTurn);
-        PlayerPrefs.Save();
+        if (!isThornReconstruction) { PlayerPrefs.SetFloat(RotationSpeedKey, selectedHalfTurn); PlayerPrefs.Save(); }
         RefreshRotationSpeedLabel();
     }
 
@@ -130,6 +157,8 @@ public class GameManager : MonoBehaviour
             "Level-ThornFinal-narges",
             System.StringComparison.OrdinalIgnoreCase);
 
+        isMushroomWalk = string.Equals(SceneManager.GetActiveScene().name, "Mushroom_Walk_max", System.StringComparison.OrdinalIgnoreCase);
+
         // Automatically count all fruits in the current scene.
         totalApples =
             FindObjectsByType<Fruit>(FindObjectsSortMode.None).Length;
@@ -180,6 +209,9 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        // Esc returns from the pre-game Controls page without starting gameplay.
+        if (!gameStarted && thornStartView != null && Input.GetKeyDown(KeyCode.Escape))
+            thornStartView.HandleBack();
         // Do not run gameplay logic before Start Game is pressed.
         if (!gameStarted || endingInProgress)
             return;
@@ -227,6 +259,7 @@ public class GameManager : MonoBehaviour
     {
         get
         {
+            if (isMushroomWalk) return "Navigate the mushrooms and reach the end";
             if (isAcornPlatformer)
                 return "Collect all acorns and reach the finish";
             if (isThornReconstruction)
@@ -262,6 +295,7 @@ public class GameManager : MonoBehaviour
     {
         get
         {
+            if (UsesUnifiedMenus) return "WASD - Move\nSpace - Jump\nQ / E / M1 / M2 - Rotate\nESC - Pause";
             return
                 "WASD - Move\n" +
                 (isAcornPlatformer
@@ -456,11 +490,8 @@ public class GameManager : MonoBehaviour
     {
         gameWon = true;
 
-        winText.text = "YOU WIN!";
-        winText.gameObject.SetActive(true);
-
-        // Show Restart button.
-        winRestartButton.SetActive(true);
+        if (UsesUnifiedMenus && resultMenu != null) resultMenu.SetActive(true);
+        else { winText.text = "YOU WIN!"; winText.gameObject.SetActive(true); winRestartButton.SetActive(true); }
 
         // Freeze the game.
         Time.timeScale = 0f;
@@ -535,7 +566,7 @@ public class GameManager : MonoBehaviour
         // =====================================
 
         GameObject canvasObject =
-            new GameObject("Game UI Canvas");
+            new GameObject(UsesUnifiedMenus ? UnifiedCanvasName : "Game UI Canvas");
 
         Canvas canvas =
             canvasObject.AddComponent<Canvas>();
@@ -662,6 +693,17 @@ public class GameManager : MonoBehaviour
         // =====================================
         // START MENU
         // =====================================
+
+        // ThornFinal no longer repeats the story. Reuse the actual pause-card builder.
+        if (UsesUnifiedMenus)
+        {
+            resultMenu = PauseMenuView.CreateResult(canvasObject.transform, "YOU WIN", RestartGame).gameObject;
+            thornStartView = PauseMenuView.Create(canvasObject.transform, this, true);
+            startMenu = thornStartView.gameObject;
+            pauseView = PauseMenuView.Create(canvasObject.transform, this);
+            pauseMenu = pauseView.gameObject;
+            return;
+        }
 
         startMenu =
             new GameObject("Start Menu");
@@ -799,8 +841,8 @@ public class GameManager : MonoBehaviour
             StartGame
         );
 
-        // Show the story before either acorn level.
-        if (isAcornPlatformer || isThornReconstruction)
+        // The legacy platformer retains its original story screen.
+        if (isAcornPlatformer)
         {
             GameObject speedSelector = BuildRotationSpeedSelector(startMenu.transform, instructionsText.font);
             if (speedSelector != null)

@@ -15187,7 +15187,7 @@ MonoBehaviour:
   - {fileID: 1502}
   - {fileID: 1512}
   acorn: {fileID: 1662}
-  tutorialScene: Assets/Scenes/Level-Tutorial-v2-narges
+  tutorialScene: Assets/Scenes/Final_level/Level-Tutorial-v2-narges.unity
   previewSlide: 1
 --- !u!114 &1691
 MonoBehaviour:

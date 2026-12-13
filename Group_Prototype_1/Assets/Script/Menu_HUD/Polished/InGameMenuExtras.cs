@@ -83,7 +83,8 @@ public class InGameMenuExtras : MonoBehaviour
         yield return null;
         yield return null;
 
-        GameObject canvas = GameObject.Find(CanvasName);
+        bool unified = GameManager.Instance != null && GameManager.Instance.UsesUnifiedMenus;
+        GameObject canvas = GameObject.Find(unified ? GameManager.UnifiedCanvasName : CanvasName);
 
         if (canvas == null)
             yield break;
@@ -91,7 +92,7 @@ public class InGameMenuExtras : MonoBehaviour
         Transform canvasT = canvas.transform;
 
         // ---- pause menu ----
-        Transform pause = canvasT.Find("Pause Menu");
+        Transform pause = canvasT.Find(unified ? PauseMenuView.SharedPauseName : "Pause Menu");
 
         if (pause != null)
         {
@@ -117,7 +118,7 @@ public class InGameMenuExtras : MonoBehaviour
         // ---- win screen ----
         Transform winRestart = canvasT.Find("Restart Button");
 
-        if (winRestart != null)
+        if (winRestart != null && (GameManager.Instance == null || !GameManager.Instance.UsesUnifiedMenus))
         {
             winRestartButton = winRestart.gameObject;
 
@@ -144,6 +145,8 @@ public class InGameMenuExtras : MonoBehaviour
 
         if (health != null)
         {
+            if (GameManager.Instance != null && GameManager.Instance.UsesUnifiedMenus && health.onDeath == PlayerHealth.DeathAction.ReloadScene)
+                health.onDeath = PlayerHealth.DeathAction.Nothing; // Retry reloads when still dead.
             if (health.onDied == null)
                 health.onDied = new UnityEvent();
 
@@ -266,6 +269,11 @@ public class InGameMenuExtras : MonoBehaviour
 
     void BuildDeathScreen(Transform canvas)
     {
+        if (GameManager.Instance != null && GameManager.Instance.UsesUnifiedMenus)
+        {
+            deathScreen = PauseMenuView.CreateResult(canvas, "YOU DIED", TryAgain).gameObject;
+            return;
+        }
         deathScreen = new GameObject("Death Screen", typeof(RectTransform));
         deathScreen.transform.SetParent(canvas, false);
 

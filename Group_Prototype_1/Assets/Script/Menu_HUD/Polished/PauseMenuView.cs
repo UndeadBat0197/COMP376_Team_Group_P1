@@ -22,6 +22,10 @@ using UnityEngine.UI;
 public class PauseMenuView : MonoBehaviour
 {
     private GameManager game;
+    private ForestTutorialV2 tutorial;
+    private string resultTitle;
+    private System.Action resultAction;
+    private bool IsResult => !string.IsNullOrEmpty(resultTitle);
 
     private CanvasGroup group;
     private RectTransform card;
@@ -32,8 +36,22 @@ public class PauseMenuView : MonoBehaviour
     private Button resumeButton;
     private Button controlsBackButton;
     private Image fader;
+    private RectTransform mainList;
+    private RectTransform controlList;
+    private bool swapping;
+    public const string SharedPauseName = "Forest Pause Panel";
+    private const float HeaderHeight = 268f;
+    private const float MainListTop = 8f;
+    private const float ControlsListTop = 58f;
+    private const float BottomPadding = 34f;
+    private const float FooterSpace = 78f;
 
     private bool leaving;
+    private bool startMode;
+    private TextMeshProUGUI rotationLabel;
+    private Button slowerButton;
+    private Button fasterButton;
+    private bool HasRotation => !IsResult && game != null && game.HasThornRotationSelector;
 
     private const float CardWidth = 640f;
 
@@ -41,16 +59,40 @@ public class PauseMenuView : MonoBehaviour
     // Build
     // =====================================================
 
-    public static PauseMenuView Create(Transform canvas, GameManager game)
+    public static PauseMenuView Create(Transform canvas, GameManager game, bool startMode = false)
     {
-        RectTransform root = GameUIStyle.Rect("Pause Menu", canvas);
+        // Final levels use private names, so old start-menu skinning scripts
+        // cannot find and replace the live shared card by its legacy name.
+        string name = game != null && game.UsesUnifiedMenus
+            ? (startMode ? "Forest Ready Panel" : SharedPauseName)
+            : (startMode ? "Start Menu" : "Pause Menu");
+        RectTransform root = GameUIStyle.Rect(name, canvas);
         GameUIStyle.Stretch(root);
 
         PauseMenuView view = root.gameObject.AddComponent<PauseMenuView>();
         view.game = game;
+        view.startMode = startMode;
         view.Build(root);
         root.gameObject.SetActive(false);
         return view;
+    }
+
+    public static PauseMenuView CreateTutorial(Transform canvas, ForestTutorialV2 tutorial, bool startMode = false)
+    {
+        var root = GameUIStyle.Rect(startMode ? "Forest Ready Panel" : SharedPauseName, canvas);
+        GameUIStyle.Stretch(root);
+        var view = root.gameObject.AddComponent<PauseMenuView>();
+        view.tutorial = tutorial; view.startMode = startMode;
+        view.Build(root); root.gameObject.SetActive(false); return view;
+    }
+
+    public static PauseMenuView CreateResult(Transform canvas, string title, System.Action retry)
+    {
+        var root = GameUIStyle.Rect(title == "YOU DIED" ? "Forest Death Panel" : "Forest Victory Panel", canvas);
+        GameUIStyle.Stretch(root);
+        var view = root.gameObject.AddComponent<PauseMenuView>();
+        view.resultTitle = title; view.resultAction = retry;
+        view.Build(root); root.gameObject.SetActive(false); return view;
     }
 
     void Build(RectTransform root)
@@ -72,7 +114,7 @@ public class PauseMenuView : MonoBehaviour
         // ---- the card ----
         card = GameUIStyle.Rect("Card", root);
         card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
-        card.sizeDelta = new Vector2(CardWidth, 760f);
+        card.sizeDelta = new Vector2(CardWidth, HeaderHeight + BottomPadding);
 
         // Soft shadow, then the card itself with a thin edge.
         RectTransform shadow = GameUIStyle.Rect("Shadow", card);
@@ -106,14 +148,15 @@ public class PauseMenuView : MonoBehaviour
 
         mainPage = GameUIStyle.Rect("Main Page", card);
         GameUIStyle.Stretch(mainPage);
-        mainPage.offsetMax = new Vector2(0f, -268f);
+        mainPage.offsetMax = new Vector2(0f, -HeaderHeight);
         BuildMainPage();
 
         controlsPage = GameUIStyle.Rect("Controls Page", card);
         GameUIStyle.Stretch(controlsPage);
-        controlsPage.offsetMax = new Vector2(0f, -268f);
+        controlsPage.offsetMax = new Vector2(0f, -HeaderHeight);
         BuildControlsPage();
         controlsPage.gameObject.SetActive(false);
+        FitCard(false);
 
         // Black fade used when leaving for the main menu.
         RectTransform fade = GameUIStyle.Rect("Fader", root);
@@ -126,7 +169,7 @@ public class PauseMenuView : MonoBehaviour
     void BuildHeader()
     {
         TextMeshProUGUI title = GameUIStyle.Label(
-            card, "Title", "PAUSED", 84f, GameUIStyle.Cream, FontStyles.Bold);
+            card, "Title", IsResult ? resultTitle : startMode ? "READY?" : "PAUSED", 84f, GameUIStyle.Cream, FontStyles.Bold);
         Place(title.rectTransform, 40f, 100f);
         title.characterSpacing = 14f;
 
@@ -136,7 +179,7 @@ public class PauseMenuView : MonoBehaviour
         Place(level.rectTransform, 140f, 36f);
         level.characterSpacing = 8f;
 
-        string objective = game != null ? game.ObjectiveText : "";
+        string objective = IsResult ? (resultTitle == "YOU DIED" ? "Try again" : "Level completed") : tutorial != null ? "Collect acorns and reconnect the tree" : game != null ? game.ObjectiveText : "";
 
         TextMeshProUGUI goal = GameUIStyle.Label(
             card, "Objective", objective, 24f, GameUIStyle.Muted);
@@ -189,8 +232,9 @@ public class PauseMenuView : MonoBehaviour
     {
         RectTransform list = GameUIStyle.Rect("Buttons", mainPage);
         list.anchorMin = list.anchorMax = list.pivot = new Vector2(0.5f, 1f);
-        list.anchoredPosition = new Vector2(0f, -8f);
-        list.sizeDelta = new Vector2(460f, 420f);
+        list.anchoredPosition = new Vector2(0f, -MainListTop);
+        list.sizeDelta = new Vector2(460f, 0f);
+        mainList = list;
 
         VerticalLayoutGroup column = list.gameObject.AddComponent<VerticalLayoutGroup>();
         column.spacing = 12f;
@@ -202,17 +246,63 @@ public class PauseMenuView : MonoBehaviour
 
         Vector2 size = new Vector2(440f, 66f);
 
-        resumeButton = GameUIStyle.MakeButton(
-            list, "Resume Button", "Resume", size, Resume, true);
+        if (HasRotation) BuildRotationSelector(list);
 
-        GameUIStyle.MakeButton(list, "Restart Button", "Restart", size, Restart);
-        GameUIStyle.MakeButton(list, "Controls Button", "Controls", size, ShowControls);
+        resumeButton = GameUIStyle.MakeButton(
+            list, IsResult ? "Retry Button" : startMode ? "Start Game Button" : "Resume Button",
+            IsResult ? (resultTitle == "YOU DIED" ? "Try Again" : "Restart") : startMode ? "Start Game" : "Resume", size, Resume, true);
+
+        if (!startMode && !IsResult)
+            GameUIStyle.MakeButton(list, "Restart Button", "Restart", size, Restart);
+        if (!IsResult) GameUIStyle.MakeButton(list, "Controls Button", "Controls", size, ShowControls);
         GameUIStyle.MakeButton(list, "Main Menu Button", "Main Menu", size, MainMenu);
 
         if (GameUIStyle.CanQuit)
             GameUIStyle.MakeButton(list, "Quit Button", "Quit", size, Quit);
 
-        Footer(mainPage, "Esc", "Resume");
+        if (!IsResult)
+        {
+            if (!startMode) Footer(mainPage, "Esc", "Resume");
+            else Footer(mainPage, "Q/E or M1/M2", "Rotate");
+        }
+    }
+
+    void BuildRotationSelector(Transform parent)
+    {
+        RectTransform strip = GameUIStyle.Rect("Rotation Speed", parent);
+        strip.sizeDelta = new Vector2(440f, 76f);
+        GameUIStyle.Panel(strip, GameUIStyle.WithAlpha(GameUIStyle.Chip, 0.72f));
+        var heading = GameUIStyle.Label(strip, "Heading", "ROTATION SPEED", 19f, GameUIStyle.Muted, FontStyles.Bold);
+        GameUIStyle.Center(heading.rectTransform, new Vector2(0f, 22f), new Vector2(260f, 24f));
+        heading.characterSpacing = 2f;
+        rotationLabel = GameUIStyle.Label(strip, "Duration", "", 24f, GameUIStyle.Cream, FontStyles.Bold);
+        GameUIStyle.Center(rotationLabel.rectTransform, new Vector2(0f, -13f), new Vector2(210f, 32f));
+        slowerButton = GameUIStyle.MakeButton(strip, "Slower Button", "Slower", new Vector2(112f, 38f), () => AdjustRotation(1f));
+        fasterButton = GameUIStyle.MakeButton(strip, "Faster Button", "Faster", new Vector2(112f, 38f), () => AdjustRotation(-1f));
+        GameUIStyle.Center((RectTransform)slowerButton.transform, new Vector2(-156f, -9f), new Vector2(112f, 38f));
+        GameUIStyle.Center((RectTransform)fasterButton.transform, new Vector2(156f, -9f), new Vector2(112f, 38f));
+        foreach (Button button in new[] { slowerButton, fasterButton })
+        {
+            var text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null) { text.fontSize = 17f; text.characterSpacing = 0f; }
+        }
+        RefreshRotationSelector();
+    }
+
+    void AdjustRotation(float delta)
+    {
+        if (leaving || !HasRotation) return;
+        game.ChangeThornRotationSpeed(delta);
+        RefreshRotationSelector();
+    }
+
+    void RefreshRotationSelector()
+    {
+        if (!HasRotation || rotationLabel == null) return;
+        float duration = game.ThornHalfTurnDuration;
+        rotationLabel.text = $"{duration:0.#} s / 180°";
+        slowerButton.interactable = duration < 20f;
+        fasterButton.interactable = duration > 3f;
     }
 
     void BuildControlsPage()
@@ -227,8 +317,9 @@ public class PauseMenuView : MonoBehaviour
 
         RectTransform list = GameUIStyle.Rect("Rows", controlsPage);
         list.anchorMin = list.anchorMax = list.pivot = new Vector2(0.5f, 1f);
-        list.anchoredPosition = new Vector2(0f, -58f);
-        list.sizeDelta = new Vector2(480f, 300f);
+        list.anchoredPosition = new Vector2(0f, -ControlsListTop);
+        list.sizeDelta = new Vector2(480f, 0f);
+        controlList = list;
 
         VerticalLayoutGroup column = list.gameObject.AddComponent<VerticalLayoutGroup>();
         column.spacing = 8f;
@@ -319,6 +410,46 @@ public class PauseMenuView : MonoBehaviour
         rt.sizeDelta = new Vector2(CardWidth - 40f, height);
     }
 
+    // Size each page to its actual visible content, not to a fixed menu height.
+    // The layout groups retain the existing font/button sizes and spacing.
+    static float FitList(RectTransform list)
+    {
+        if (list == null) return 0f;
+        var layout = list.GetComponent<VerticalLayoutGroup>();
+        float height = layout != null ? layout.padding.vertical : 0f;
+        int count = 0;
+        foreach (Transform child in list)
+        {
+            if (!child.gameObject.activeSelf || !(child is RectTransform rt)) continue;
+            var element = rt.GetComponent<LayoutElement>();
+            if (element != null && element.ignoreLayout) continue;
+            if (count++ > 0 && layout != null) height += layout.spacing;
+            height += rt.sizeDelta.y;
+        }
+        list.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        if (list.gameObject.activeInHierarchy)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(list);
+        return height;
+    }
+
+    void FitCard(bool controls)
+    {
+        if (card == null) return;
+        float bodyHeight;
+        if (controls)
+        {
+            // Rows, gap, Back button (top at 82 + 66), and footer.
+            bodyHeight = ControlsListTop + FitList(controlList) + 22f + 148f;
+        }
+        else
+        {
+            bodyHeight = MainListTop + FitList(mainList) + (IsResult ? BottomPadding : FooterSpace);
+        }
+        card.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, HeaderHeight + bodyHeight);
+    }
+
+    bool CanAnimate => isActiveAndEnabled && card != null && group != null;
+
     // =====================================================
     // Showing
     // =====================================================
@@ -329,6 +460,9 @@ public class PauseMenuView : MonoBehaviour
             return;
 
         leaving = false;
+        swapping = false;
+        StopAllCoroutines();
+        group.interactable = true;
 
         if (fader != null)
             fader.color = new Color(0f, 0f, 0f, 0f);
@@ -337,16 +471,26 @@ public class PauseMenuView : MonoBehaviour
         {
             mainPage.gameObject.SetActive(true);
             controlsPage.gameObject.SetActive(false);
+            CanvasGroup mainGroup = Group(mainPage);
+            mainGroup.alpha = 1f;
+            mainGroup.interactable = true;
+            CanvasGroup controlsGroup = Group(controlsPage);
+            controlsGroup.alpha = 1f;
+            controlsGroup.interactable = true;
         }
 
         RefreshInfo();
-        StopAllCoroutines();
+        RefreshRotationSelector();
+        FitCard(false);
         StartCoroutine(Intro());
         Select(resumeButton);
     }
 
     void OnDisable()
     {
+        // A menu can be hidden or torn down mid-animation on scene changes.
+        StopAllCoroutines();
+        swapping = false;
         // Do not leave a hidden button selected while playing.
         if (EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject != null &&
@@ -373,6 +517,7 @@ public class PauseMenuView : MonoBehaviour
     IEnumerator Intro()
     {
         const float duration = 0.28f;
+        if (!CanAnimate) yield break;
 
         group.alpha = 0f;
         card.localScale = Vector3.one * 0.9f;
@@ -380,6 +525,7 @@ public class PauseMenuView : MonoBehaviour
 
         for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
         {
+            if (!CanAnimate) yield break;
             float k = t / duration;
             group.alpha = GameUIStyle.Smooth(k * 1.6f);
 
@@ -389,13 +535,14 @@ public class PauseMenuView : MonoBehaviour
             yield return null;
         }
 
-        group.alpha = 1f;
-        card.localScale = Vector3.one;
-        card.anchoredPosition = Vector2.zero;
+        if (!CanAnimate) yield break;
+        ResetCard();
     }
 
     IEnumerator SwapPage(RectTransform from, RectTransform to, Selectable focus)
     {
+        if (!CanAnimate || from == null || to == null) { swapping = false; yield break; }
+        swapping = true;
         CanvasGroup fromGroup = Group(from);
         CanvasGroup toGroup = Group(to);
         const float half = 0.1f;
@@ -404,25 +551,30 @@ public class PauseMenuView : MonoBehaviour
 
         for (float t = 0f; t < half; t += Time.unscaledDeltaTime)
         {
+            if (!CanAnimate || fromGroup == null || toGroup == null) { swapping = false; yield break; }
             fromGroup.alpha = 1f - t / half;
             yield return null;
         }
 
+        if (!CanAnimate || fromGroup == null || toGroup == null) { swapping = false; yield break; }
         from.gameObject.SetActive(false);
         fromGroup.alpha = 1f;
         fromGroup.interactable = true;
 
         to.gameObject.SetActive(true);
+        FitCard(to == controlsPage);
         toGroup.alpha = 0f;
         Select(focus);
 
         for (float t = 0f; t < half; t += Time.unscaledDeltaTime)
         {
+            if (!CanAnimate || toGroup == null) { swapping = false; yield break; }
             toGroup.alpha = t / half;
             yield return null;
         }
 
-        toGroup.alpha = 1f;
+        if (CanAnimate && toGroup != null) toGroup.alpha = 1f;
+        swapping = false;
     }
 
     static CanvasGroup Group(RectTransform rt)
@@ -450,7 +602,7 @@ public class PauseMenuView : MonoBehaviour
     /// </summary>
     public bool HandleBack()
     {
-        if (leaving)
+        if (leaving || swapping)
             return true;
 
         if (controlsPage != null && controlsPage.gameObject.activeSelf)
@@ -464,19 +616,22 @@ public class PauseMenuView : MonoBehaviour
 
     void Resume()
     {
-        if (!leaving && game != null)
-            game.ResumeGame();
+        if (leaving) return;
+        if (IsResult) { resultAction?.Invoke(); return; }
+        if (tutorial != null) { tutorial.ResumeFromMenu(); return; }
+        if (game != null) { if (startMode) game.StartGame(); else game.ResumeGame(); }
     }
 
     void Restart()
     {
-        if (!leaving && game != null)
-            game.RestartGame();
+        if (leaving) return;
+        if (tutorial != null) tutorial.RestartFromMenu();
+        else if (game != null) game.RestartGame();
     }
 
     void ShowControls()
     {
-        if (leaving || controlsPage.gameObject.activeSelf)
+        if (leaving || swapping || !CanAnimate || controlsPage == null || controlsPage.gameObject.activeSelf)
             return;
 
         StopAllCoroutines();
@@ -486,7 +641,7 @@ public class PauseMenuView : MonoBehaviour
 
     void ShowMain()
     {
-        if (leaving || mainPage.gameObject.activeSelf)
+        if (leaving || swapping || !CanAnimate || mainPage == null || mainPage.gameObject.activeSelf)
             return;
 
         StopAllCoroutines();
@@ -496,6 +651,7 @@ public class PauseMenuView : MonoBehaviour
 
     void ResetCard()
     {
+        if (!CanAnimate) return;
         group.alpha = 1f;
         card.localScale = Vector3.one;
         card.anchoredPosition = Vector2.zero;
@@ -521,6 +677,7 @@ public class PauseMenuView : MonoBehaviour
 
     IEnumerator FadeOutThen(System.Action action)
     {
+        if (!CanAnimate || fader == null) yield break;
         leaving = true;
         group.interactable = false;
 
@@ -528,10 +685,12 @@ public class PauseMenuView : MonoBehaviour
 
         for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
         {
+            if (!CanAnimate || fader == null) yield break;
             fader.color = new Color(0f, 0f, 0f, GameUIStyle.Smooth(t / duration));
             yield return null;
         }
 
+        if (!CanAnimate || fader == null) yield break;
         fader.color = Color.black;
         group.interactable = true;
         action();
@@ -548,6 +707,7 @@ public class PauseMenuView : MonoBehaviour
 
         switch (scene)
         {
+            case "Level-Tutorial-v2-narges": return "Tutorial";
             case "Tree_Level": return "The Trunk";
             case "GetOver_level_2_by max": return "The Wall";
             case "Level_Thorn_Maze": return "Thorn Maze";
@@ -581,7 +741,7 @@ public class PauseMenuView : MonoBehaviour
     {
         List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>();
 
-        string text = game != null ? game.ControlsText : "WASD - Move\nESC - Pause";
+        string text = tutorial != null ? "WASD - Move\nSpace - Jump\nQ / E / M1 / M2 - Rotate\nESC - Pause" : game != null ? game.ControlsText : "WASD - Move\nESC - Pause";
 
         foreach (string raw in text.Split('\n'))
         {

@@ -98,6 +98,14 @@ public class PolishedMenuController : MonoBehaviour
             quitButton.SetActive(false);
 #endif
 
+        // Refresh existing authored menu labels without replacing the moved scene.
+        foreach (var label in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (label.text.Contains("Rotate World: Q / E"))
+                label.text = label.text.Replace("Rotate World: Q / E", "Rotate World: Q / E or M1 / M2");
+            if (label.text.Contains("with Q/E,"))
+                label.text = label.text.Replace("with Q/E,", "with Q/E or M1/M2,");
+        }
         SetPanel(mainPanel, true);
         SetPanel(characterPanel, false);
         SetPanel(levelPanel, false);
@@ -392,6 +400,14 @@ public class PolishedMenuController : MonoBehaviour
     {
         busy = true;
 
+        // Only Level 2 gets the dedicated non-black asynchronous load transition.
+        string requestedLevel = System.IO.Path.GetFileNameWithoutExtension(sceneName);
+        if (string.Equals(requestedLevel, "Level-ThornFinal-narges", System.StringComparison.OrdinalIgnoreCase))
+        {
+            yield return LoadThornRoutine(sceneName);
+            yield break;
+        }
+
         if (fader != null)
         {
             fader.gameObject.SetActive(true);
@@ -411,14 +427,75 @@ public class PolishedMenuController : MonoBehaviour
         // Our story levels must show their introduction on menu entry.
         string levelName = System.IO.Path.GetFileNameWithoutExtension(sceneName);
         bool showStory = string.Equals(levelName, "Level-platformerFinal-narges", System.StringComparison.OrdinalIgnoreCase)
-            || string.Equals(levelName, "Level-ThornFinal-narges", System.StringComparison.OrdinalIgnoreCase)
             || string.Equals(levelName, "Level-platformer", System.StringComparison.OrdinalIgnoreCase)
             || string.Equals(levelName, "Level-Thorn-Reconstruction", System.StringComparison.OrdinalIgnoreCase);
 
-        PlayerPrefs.SetInt("SkipStartMenu", skipInLevelStartScreen && !showStory ? 1 : 0);
+        bool finalLevel = string.Equals(levelName, "Mushroom_Walk_max", System.StringComparison.OrdinalIgnoreCase) || string.Equals(levelName, "Level-ThornFinal-narges", System.StringComparison.OrdinalIgnoreCase) || string.Equals(levelName, "Level-Tutorial-v2-narges", System.StringComparison.OrdinalIgnoreCase);
+        PlayerPrefs.SetInt("SkipStartMenu", skipInLevelStartScreen && !showStory && !finalLevel ? 1 : 0);
         PlayerPrefs.Save();
 
         SceneManager.LoadScene(sceneName);
+    }
+
+    IEnumerator LoadThornRoutine(string sceneName)
+    {
+        // Ensure normal menu entry displays the new pre-game card, not a story.
+        PlayerPrefs.SetInt("SkipStartMenu", 0);
+        PlayerPrefs.Save();
+        float started = Time.realtimeSinceStartup;
+
+        // Independent overlay so the other menu transitions and the original fader stay intact.
+        GameObject overlay = new GameObject("Thorn Trunks Loading", typeof(RectTransform),
+            typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = overlay.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32000;
+        CanvasScaler scaler = overlay.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        var root = (RectTransform)overlay.transform;
+        var bg = GameUIStyle.Rect("Background", root);
+        GameUIStyle.Stretch(bg);
+        GameUIStyle.Panel(bg, GameUIStyle.CardBg, false, true);
+        var title = GameUIStyle.Label(root, "Title", "THORN TRUNKS", 64f, GameUIStyle.Cream, FontStyles.Bold);
+        GameUIStyle.Center(title.rectTransform, new Vector2(0f, 66f), new Vector2(1200f, 100f));
+        title.characterSpacing = 8f;
+        var status = GameUIStyle.Label(root, "Status", "Loading...", 30f, GameUIStyle.Muted);
+        GameUIStyle.Center(status.rectTransform, new Vector2(0f, -24f), new Vector2(900f, 50f));
+        var track = GameUIStyle.Rect("Progress Track", root);
+        GameUIStyle.Center(track, new Vector2(0f, -85f), new Vector2(420f, 12f));
+        GameUIStyle.Panel(track, GameUIStyle.Chip);
+        var bar = GameUIStyle.Rect("Progress Fill", track);
+        bar.anchorMin = Vector2.zero;
+        bar.anchorMax = new Vector2(0f, 1f);
+        bar.offsetMin = bar.offsetMax = Vector2.zero;
+        GameUIStyle.Panel(bar, GameUIStyle.Orange);
+
+        if (current != null) { current.interactable = false; current.blocksRaycasts = false; }
+        // Present the overlay before Unity starts integrating scene objects.
+        yield return null;
+        AsyncOperation operation = null;
+        try { operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single); }
+        catch (System.Exception error) { Debug.LogError("Thorn Trunks load failed: " + error.Message); }
+        if (operation == null)
+        {
+            Destroy(overlay);
+            if (current != null) { current.interactable = true; current.blocksRaycasts = true; }
+            busy = false;
+            yield break;
+        }
+        operation.allowSceneActivation = false;
+        while (operation.progress < 0.9f)
+        {
+            bar.anchorMax = new Vector2(Mathf.Clamp01(operation.progress / 0.9f), 1f);
+            yield return null;
+        }
+        bar.anchorMax = Vector2.one;
+        status.text = "Preparing level...";
+        Debug.Log($"[Thorn Trunks] Ready for scene activation after {Time.realtimeSinceStartup - started:0.00} s.");
+        yield return null;
+        operation.allowSceneActivation = true;
+        // Scene activation unloads the menu and its loading overlay.
     }
 
     void SpinBurst(float baseSpin, float progress01)

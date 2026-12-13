@@ -66,7 +66,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     const float OutsideFov = 60f, InsideFov = 90f;
     const float AcornScale = 1.25f;
     const string MushroomWarning = "Avoid touching the mushrooms. They will throw you off the trunk!";
-    const string FinalApproach = "Rotation practice: use Q / E to collect the acorns as they appear, one by one.";
+    const string FinalApproach = "Rotation practice: use Q / E or Mouse 1 / 2 to collect the acorns as they appear, one by one.";
     int trailIndex;
     bool trailStarted;
     int mushroomStage = -1;
@@ -76,6 +76,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     int TrailRemaining => trail.Count - trailIndex;
     const string PracticeInstruction = "Practice: rotate and jump between the mushrooms to collect the acorns.";
 
+    PauseMenuView startView, pauseView, deathView, victoryView;
     int stage, page; // page 0 story, 1 instructions, 2 gameplay, 3 pause, 4 win
     bool inside, aligned, busy, ready;
     string note = "";
@@ -85,8 +86,6 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     Vector3[] crownScales;
     List<Transform>[] gapAcorns;
     readonly Dictionary<Transform, Renderer[]> pickupRenderers = new Dictionary<Transform, Renderer[]>();
-    GUIStyle titleStyle, bodyStyle, hudStyle, buttonStyle, localHudStyle, labelStyle;
-    Texture2D acornIcon;
     readonly string story = "The humans came for timber, unaware of what lived within the forest. As they cut the trees apart, the severed trunks began to turn, and thorns grew from within. The humans fled, leaving the forest in pieces.\n\nThe trees buried the last of their magic in their acorns.\n\nRecover them, reconnect the broken trunks, and bring the forest back to life.";
 
     void Awake()
@@ -99,6 +98,9 @@ public sealed class ForestTutorialV2 : MonoBehaviour
             { Debug.LogError("Forest Tutorial: invalid section root or length.",this); enabled=false; return; }
         if (gapPlatforms == null || gapPlatforms.Length != sections.Length - 1)
         { Debug.LogError("Forest Tutorial: need one gap reference per connection.",this); enabled=false; return; }
+        rotator.enableMouseRotation = true;
+        rotator.mouseTurnLeftKey = KeyCode.Mouse0;
+        rotator.mouseTurnRightKey = KeyCode.Mouse1;
         // This scene owns respawning, rather than the prefab's nearest-checkpoint system.
         var nearest = player.GetComponent<NearestRespawn>();
         if(nearest) nearest.enabled=false;
@@ -165,17 +167,39 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         rotator.SnapTo(0f);
         health.Respawn(); Physics.SyncTransforms();
         if(health.onDied==null) health.onDied=new UnityEngine.Events.UnityEvent();
-        health.onDied.AddListener(AfterDeath);
+        health.onDied.AddListener(OnHealthDeath);
         ApplyTraversalSettings();
-        page = showBackstory ? 0 : 1;
+        page = 1;
+        BuildUnifiedMenus();
+        SyncMenus();
         PlayerPrefs.DeleteKey("SkipStartMenu"); // Menu's global skip flag must not suppress this tutorial.
         SetPaused(true);
     }
+    void BuildUnifiedMenus()
+    {
+        var root = new GameObject("Tutorial Unified Menus",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler),typeof(UnityEngine.UI.GraphicRaycaster));
+        var canvas=root.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay; canvas.sortingOrder=50;
+        var scaler=root.GetComponent<UnityEngine.UI.CanvasScaler>(); scaler.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1920,1080);
+        if(UnityEngine.EventSystems.EventSystem.current==null) new GameObject("EventSystem",typeof(UnityEngine.EventSystems.EventSystem),typeof(UnityEngine.EventSystems.StandaloneInputModule));
+        startView=PauseMenuView.CreateTutorial(root.transform,this,true);
+        pauseView=PauseMenuView.CreateTutorial(root.transform,this);
+        deathView=PauseMenuView.CreateResult(root.transform,"YOU DIED",ResumeFromMenu);
+        victoryView=PauseMenuView.CreateResult(root.transform,"YOU WIN",Reload);
+    }
+    void SyncMenus()
+    {
+        if(startView)startView.gameObject.SetActive(page==1);
+        if(pauseView)pauseView.gameObject.SetActive(page==3);
+        if(victoryView)victoryView.gameObject.SetActive(page==4);
+        if(deathView)deathView.gameObject.SetActive(page==5);
+    }
+    public void ResumeFromMenu() { page=2; SyncMenus(); SetPaused(false); }
+    public void RestartFromMenu() { Reload(); }
+    void ShowDeathMenu() { if(page!=2 || busy)return; page=5; SyncMenus(); SetPaused(true); }
     void OnDestroy()
     {
-        if(health && health.onDied!=null) health.onDied.RemoveListener(AfterDeath);
+        if(health && health.onDied!=null) health.onDied.RemoveListener(OnHealthDeath);
         Time.timeScale=1; AudioListener.pause=false;
-        if(acornIcon) Destroy(acornIcon);
     }
     void ApplyTraversalSettings()
     {
@@ -218,6 +242,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         health.respawnPoint=respawnPoint;
         checkpointAngle=angle; rotator.checkpointAngle=angle;
     }
+    void OnHealthDeath() { AfterDeath(); ShowDeathMenu(); }
     void AfterDeath()
     {
         // Cancel outstanding pushes before teleporting; otherwise the coroutine
@@ -546,7 +571,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     string TrailHint()
     {
         if(TrailRemaining<=0) return "Rotate the tree to align the platforms and jump across.";
-        if(!InTrailLane(sections[stage])) return "Use Q / E. Enter the second mushroom area to reveal the next acorn.";
+        if(!InTrailLane(sections[stage])) return "Use Q / E or Mouse 1 / 2. Enter the second mushroom area to reveal the next acorn.";
         if(trailTargetUnavailable || !trail[trailIndex].gameObject.activeSelf)
             return "Move to an opening to reveal the next acorn.";
         Transform a=trail[trailIndex];
@@ -556,7 +581,7 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         // Q adds positive Z rotation, bringing a right-side target upward.
         // E subtracts it. Display only the currently relevant key.
         if(Mathf.Abs(turn)<12f) return "Jump to collect the acorn.";
-        return turn>0?"Press Q":"Press E";
+        return turn>0?"Press Q or Mouse 1":"Press E or Mouse 2";
     }
     // Register once, including children of inactive groups. A disabled group is
     // not a collected acorn: only the individual pickup's activeSelf matters.
@@ -651,14 +676,18 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     void Update()
     {
         if(!ready || busy || page==4) return;
-        if(Input.GetKeyDown(KeyCode.Escape) && (page==2 || page==3)) {page=page==2?3:2;SetPaused(page==3);return;}
+        if(Input.GetKeyDown(KeyCode.Escape)) {
+            if(page==1) { if(startView)startView.HandleBack(); return; }
+            if(page==3 && pauseView && pauseView.HandleBack()) return;
+            if(page==2 || page==3) {page=page==2?3:2;SyncMenus();SetPaused(page==3);return;}
+        }
         if(page!=2 || Time.timeScale==0) return;
         var s=sections[stage];
         // Outside: fall only a short distance below the tree axis instead of
         // waiting for world Y=-30. Inside: allow the full hollow floor depth.
         // Use a conservative exterior limit to preserve lower custom platforms.
         float fallY=s.root.position.y+(inside?-innerRadius-3.5f:-2f);
-        if(player.transform.position.y < fallY && !health.IsDead) { RespawnNow(); return; }
+        if(player.transform.position.y < fallY && !health.IsDead) { RespawnNow(); ShowDeathMenu(); return; }
         Collect(inside?s.insideAcorns:s.outsideAcorns);
         if(!inside) CollectGap(stage);
         if(!inside && InMushroomSection)
@@ -907,62 +936,29 @@ public sealed class ForestTutorialV2 : MonoBehaviour
             for(float t=0;t<.65f;t+=Time.deltaTime){crown[i].localScale=Vector3.Lerp(Vector3.zero,crownScales[i],Mathf.SmoothStep(0,1,t/.65f));yield return null;}
             crown[i].localScale=crownScales[i];yield return new WaitForSeconds(.2f);
         }
-        yield return new WaitForSeconds(finalHold); page=4; busy=false; SetPaused(true);
+        yield return new WaitForSeconds(finalHold); page=4; busy=false; SyncMenus(); SetPaused(true);
     }
     string Hint(Section s)
     {
         if(Time.unscaledTime<noteUntil)return note;
         if(inside) return "Rotate the trunk to find a safe path between the thorns.";
-        if(s.Hollow&&!s.healed)return "Rotate the entrance upwards with Q / E, then jump inside.";
+        if(s.Hollow&&!s.healed)return "Rotate the entrance upwards with Q / E or Mouse 1 / 2, then jump inside.";
         if(InMushroomSection && trail.Count>0 && TrailRemaining>0)
         {
             if(trailStarted) return TrailHint();
             float z=s.root.InverseTransformPoint(player.bounds.center).z;
             if(stage==0 && mushroomCheckpoint==0 && z<MushroomStartZ(false)-2.5f)
-                return "Use WASD to move and Space to jump. Q / E rotates the tree.";
+                return "Use WASD to move and Space to jump. Q / E or Mouse 1 / 2 rotates the tree.";
             if(Count(s.outsideAcorns)>0)
                 return z<MushroomStartZ(false)-.75f?MushroomWarning:PracticeInstruction;
             return FinalApproach;
         }
         if(stage==0 && !InMushroomSection && player.transform.position.z<s.root.position.z+s.length/2-4f)
-            return "Use WASD to move and Space to jump. Q / E rotates the tree.";
+            return "Use WASD to move and Space to jump. Q / E or Mouse 1 / 2 rotates the tree.";
         if(stage+1==mushroomStage && player.transform.position.z>=sections[stage+1].root.position.z-sections[stage+1].length*.5f-8f)
             return MushroomWarning;
         if(stage+1<sections.Length) return GapRemaining()>0?"Rotate and jump across the platforms. Collect the acorns along the way.":"Rotate the tree to align the platforms and jump across.";
         return "Restoring the tree.";
-    }
-    void Styles()
-    {
-        if(titleStyle!=null)return;
-        titleStyle=new GUIStyle(GUI.skin.label){fontSize=38,alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold}; titleStyle.normal.textColor=GameUIStyle.Cream;
-        bodyStyle=new GUIStyle(GUI.skin.label){fontSize=21,alignment=TextAnchor.MiddleCenter,wordWrap=true};bodyStyle.normal.textColor=GameUIStyle.Cream;
-        hudStyle=new GUIStyle(bodyStyle){fontSize=27,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleLeft,wordWrap=false};
-        localHudStyle=new GUIStyle(bodyStyle){fontSize=16,alignment=TextAnchor.MiddleLeft,wordWrap=false};localHudStyle.normal.textColor=GameUIStyle.Muted;
-        labelStyle=new GUIStyle(bodyStyle){fontSize=17,fontStyle=FontStyle.Bold};labelStyle.normal.textColor=GameUIStyle.Orange;
-        buttonStyle=new GUIStyle(GUI.skin.label){fontSize=19,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter};
-        buttonStyle.normal.textColor=GameUIStyle.Ink;buttonStyle.hover.textColor=GameUIStyle.Ink;buttonStyle.active.textColor=GameUIStyle.Ink;
-        acornIcon=new Texture2D(2,2,TextureFormat.RGBA32,false);
-        acornIcon.LoadImage(Convert.FromBase64String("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"),true);
-        acornIcon.filterMode=FilterMode.Bilinear;
-    }
-    void Panel(Rect r,Color c,float radius=12f)
-    {
-        // Same palette as GameUIStyle (ThornFinal). Rounded IMGUI rectangles.
-        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0f,c,0f,radius);
-    }
-    void Card(Rect r)
-    {
-        Panel(r,GameUIStyle.CardEdge);
-        Panel(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),GameUIStyle.CardBg,10f);
-    }
-    bool Btn(float x,float y,float w,string txt,bool primary=true)
-    {
-        var r=new Rect(x,y,w,44);
-        Color c=primary?(r.Contains(Event.current.mousePosition)?GameUIStyle.OrangeHot:GameUIStyle.Orange):GameUIStyle.Chip;
-        Panel(r,c,9f);
-        var text=primary?GameUIStyle.Ink:GameUIStyle.Cream;
-        buttonStyle.normal.textColor=text;buttonStyle.hover.textColor=text;buttonStyle.active.textColor=text;
-        return GUI.Button(r,txt,buttonStyle);
     }
     string LocalCounter(Section s)
     {
@@ -972,64 +968,12 @@ public sealed class ForestTutorialV2 : MonoBehaviour
         if(trailStarted || (Count(s.outsideAcorns)==0 && z>=finalTrailStartLocalZ)) return $"Set 2  {trailIndex}/{trail.Count}";
         return $"Set 1  {practiceTotal-Count(s.outsideAcorns)}/{practiceTotal}";
     }
-    void Reload(){Time.timeScale=1;AudioListener.pause=false;SceneManager.LoadScene(gameObject.scene.name);}
+    void Reload(){Time.timeScale=1;AudioListener.pause=false;SceneManager.LoadScene(gameObject.scene.buildIndex);}
     void OnGUI()
     {
-        if(!ready || busy)return;
-        var old=GUI.matrix;var color=GUI.color;var content=GUI.contentColor;int depth=GUI.depth;
-        try
-        {
-            GUI.color=GUI.contentColor=Color.white; GUI.depth=-100;
-            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
-            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)*.5f,(Screen.height-720*scale)*.5f,0),Quaternion.identity,new Vector3(scale,scale,1)); Styles();
-            if(page==2)
-            {
-                var s=sections[stage];
-                string local=LocalCounter(s);
-                float h=string.IsNullOrEmpty(local)?49:68;
-                var r=new Rect(1092,14,174,h);
-                Card(r);
-                GUI.DrawTexture(new Rect(r.x+9,r.y+(h-37)*.5f,37,37),acornIcon,ScaleMode.ScaleToFit,true);
-                GUI.Label(new Rect(r.x+54,r.y+3,112,40),$"{Mathf.Clamp(levelTotal-TotalRemaining(),0,levelTotal)}/{levelTotal}",hudStyle);
-                if(!string.IsNullOrEmpty(local)) GUI.Label(new Rect(r.x+55,r.y+38,112,24),local,localHudStyle);
-                string hint=Hint(s);
-                if(!string.IsNullOrEmpty(hint))
-                {
-                    float w=Mathf.Clamp(bodyStyle.CalcSize(new GUIContent(hint)).x+44,170,1000);
-                    float hh=Mathf.Max(48,bodyStyle.CalcHeight(new GUIContent(hint),w-30)+18);
-                    var hr=new Rect((1280-w)*.5f,704-hh,w,hh);
-                    Card(hr);
-                    GUI.Label(new Rect(hr.x+15,hr.y,hr.width-30,hr.height),hint,bodyStyle);
-                }
-                return;
-            }
-            if(page==0)
-            {
-                Card(new Rect(240,112,800,496));
-                GUI.Label(new Rect(270,138,740,55),"THE FOREST",titleStyle);
-                GUI.Label(new Rect(282,202,716,300),story,bodyStyle);
-                if(Btn(540,532,200,"Continue"))page=1;
-            }
-            else if(page==1 || page==3)
-            {
-                Card(new Rect(410,112,460,496));
-                Panel(new Rect(608,108,64,6),GameUIStyle.Orange,3f);
-                GUI.Label(new Rect(430,145,420,65),page==1?"TUTORIAL":"PAUSED",titleStyle);
-                GUI.Label(new Rect(440,215,400,28),"LEARN TO TURN THE TREE",labelStyle);
-                GUI.Label(new Rect(444,253,392,100),"WASD: Move     Space: Jump\nQ / E: Rotate     ESC: Pause\nCollect acorns and reconnect the tree.",bodyStyle);
-                if(Btn(470,382,340,page==1?"Start Game":"Resume")){page=2;SetPaused(false);}
-                if(page==3 && Btn(470,434,340,"Restart",false))Reload();
-                if(Btn(470,486,340,"Main Menu",false)){Time.timeScale=1;AudioListener.pause=false;SceneManager.LoadScene(mainMenu);}
-            }
-            else if(page==4)
-            {
-                Card(new Rect(340,175,600,370));
-                GUI.Label(new Rect(350,200,580,65),"THE TREE IS RESTORED",titleStyle);
-                GUI.Label(new Rect(360,280,560,70),"You brought it back to life.",bodyStyle);
-                if(Btn(470,382,340,"Restart"))Reload();
-                if(Btn(470,434,340,"Main Menu",false)){Time.timeScale=1;AudioListener.pause=false;SceneManager.LoadScene(mainMenu);}
-            }
-        }finally{GUI.matrix=old;GUI.color=color;GUI.contentColor=content;GUI.depth=depth;}
+        if(!ready || busy || page!=2) return;
+        var s=sections[stage];
+        ForestAcornHUD.Draw(levelTotal-TotalRemaining(),levelTotal,LocalCounter(s),Hint(s));
     }
 #if UNITY_EDITOR
     void DebugCompleteBefore(int target)

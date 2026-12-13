@@ -35,7 +35,8 @@ public sealed class ThornReconstruction : MonoBehaviour
     bool finalCinematic;
     const string MazeName = "THORNS - editable layers";
     GameObject[] mazes;
-    GUIStyle counterStyle;
+    int[] mazeTotals;
+    int totalAcorns, collectedAcorns;
     void Awake()
     {
         if (bloomTreeRoot == null && trunks != null && trunks.Length > 0 && trunks[0] != null)
@@ -64,6 +65,7 @@ public sealed class ThornReconstruction : MonoBehaviour
         if (trunks == null || trunks.Length == 0 || player == null)
         { Debug.LogError("Thorn setup: missing trunks or player.", this); return; }
         int n = trunks.Length;
+        mazeTotals = new int[n];
         if (acornGroups == null || acornGroups.Length != n) acornGroups = new Transform[n];
         if (mazeExits == null || mazeExits.Length != n) mazeExits = new ThornMazeExit[n];
         if (caps == null || caps.Length != n * 2) caps = new GameObject[n * 2];
@@ -84,6 +86,7 @@ public sealed class ThornReconstruction : MonoBehaviour
                 pickup.manager = this;
                 pickup.index = i;
                 pickup.enabled = true;
+                if (child.gameObject.activeSelf) { mazeTotals[i]++; totalAcorns++; }
                 var collider = child.GetComponent<Collider>();
                 if (collider == null) collider = child.gameObject.AddComponent<SphereCollider>();
                 collider.enabled = true;
@@ -138,6 +141,7 @@ public sealed class ThornReconstruction : MonoBehaviour
         if (!configured || finished || busy || Time.timeScale <= 0 || pickup.index != next || !remaining.Remove(pickup)) return;
         if (collectSound != null) AudioSource.PlayClipAtPoint(collectSound, player.transform.position);
         pickup.gameObject.SetActive(false);
+        collectedAcorns++;
     }
     public void TryFinish(int index)
     {
@@ -298,60 +302,9 @@ public sealed class ThornReconstruction : MonoBehaviour
     }
     void OnGUI()
     {
-        if (!configured || finished || finalCinematic) return;
-        if (Event.current.type != EventType.Repaint) return;
-
-        Matrix4x4 oldMatrix = GUI.matrix;
-        Color oldColor = GUI.color;
-        Color oldContentColor = GUI.contentColor;
-        int oldDepth = GUI.depth;
-        try
-        {
-            GUI.matrix = Matrix4x4.identity;
-            GUI.color = Color.white;
-            GUI.contentColor = Color.white;
-            GUI.depth = -100;
-
-            if (counterStyle == null)
-                counterStyle = new GUIStyle(GUI.skin.label);
-            counterStyle.fontSize = Mathf.Max(24, Mathf.RoundToInt(Screen.height * 0.052f));
-            counterStyle.fontStyle = FontStyle.Bold;
-            counterStyle.alignment = TextAnchor.MiddleRight;
-            counterStyle.normal.textColor = Color.white;
-            counterStyle.clipping = TextClipping.Clip;
-            counterStyle.wordWrap = false;
-
-            string message = $"Maze {next + 1}/{trunks.Length} — {remaining.Count} acorns left";
-            float padding = 12f;
-            float height = counterStyle.fontSize + 16f;
-            float width = Mathf.Min(Screen.width - 2 * padding,
-                counterStyle.CalcSize(new GUIContent(message)).x + 24f);
-            Rect rect = new Rect(Screen.width - width - padding, padding, width, height);
-            GUI.color = new Color(0f, 0f, 0f, 0.75f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(rect.x + 8f, rect.y, rect.width - 16f, height), message, counterStyle);
-
-            string hint = null;
-            if (!busy && remaining.Count == 0) hint = "Reach the end of the trunk!";
-            else if (!busy && notice != null && Time.time < noticeUntil) hint = notice;
-            if (!string.IsNullOrEmpty(hint))
-            {
-                width = Mathf.Min(Screen.width - 2 * padding,
-                    counterStyle.CalcSize(new GUIContent(hint)).x + 24f);
-                rect = new Rect(Screen.width - width - padding, padding + height + 4f, width, height);
-                GUI.color = new Color(0f, 0f, 0f, 0.75f);
-                GUI.DrawTexture(rect, Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUI.Label(new Rect(rect.x + 8f, rect.y, rect.width - 16f, height), hint, counterStyle);
-            }
-        }
-        finally
-        {
-            GUI.matrix = oldMatrix;
-            GUI.color = oldColor;
-            GUI.contentColor = oldContentColor;
-            GUI.depth = oldDepth;
-        }
+        if (!configured || finished || finalCinematic || busy || Time.timeScale <= 0f) return;
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlayingLevel) return;
+        string hint = remaining.Count == 0 ? "Reach the end of the trunk!" : notice != null && Time.time < noticeUntil ? notice : null;
+        ForestAcornHUD.Draw(collectedAcorns,totalAcorns,$"Maze {mazeTotals[next]-remaining.Count}/{mazeTotals[next]}",hint);
     }
 }
