@@ -4183,6 +4183,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Third Person Player
       objectReference: {fileID: 0}
+    - target: {fileID: 5945072458571866473, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
+      propertyPath: footstepSound
+      value: 
+      objectReference: {fileID: 8300000, guid: d91afe8ac4563482b8552c199161198d, type: 3}
     - target: {fileID: 6140896501551550590, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -8630,6 +8634,9 @@ MonoBehaviour:
   rotationMode: 0
   turnLeftKey: 113
   turnRightKey: 101
+  enableMouseRotation: 1
+  mouseTurnLeftKey: 323
+  mouseTurnRightKey: 324
   halfTurnDuration: 3
   useRotationLimit: 1
   targetLimitAngle: 90
