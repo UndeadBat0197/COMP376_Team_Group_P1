@@ -19,6 +19,7 @@ public sealed class ThornReconstruction : MonoBehaviour
     public float cameraTravel = 0.9f, moveDuration = 1.6f, revealHold = 0.4f;
     public float acornHeight = -8.7f, checkpointHeight = -9.5f;
     public AudioClip collectSound, connectionSound;
+    private AudioSource connectionAudio;
     [Header("Scene optimization")]
     public bool unloadCompletedMazes = false;
     [Header("Final blooming cinematic")]
@@ -278,7 +279,19 @@ public sealed class ThornReconstruction : MonoBehaviour
         if (unloadCompletedMazes) SetMazeActive(index, false);
         caps[index * 2 + 1].SetActive(false); caps[(index + 1) * 2].SetActive(false);
         Physics.SyncTransforms();
-        if (connectionSound != null) AudioSource.PlayClipAtPoint(connectionSound, moving.position);
+        // Play the connection cue in 2D so the overhead camera cannot attenuate it.
+        if (connectionSound != null)
+        {
+            if (connectionAudio == null)
+            {
+                connectionAudio = gameObject.AddComponent<AudioSource>();
+                connectionAudio.playOnAwake = false;
+                connectionAudio.loop = false;
+                connectionAudio.spatialBlend = 0f;
+            }
+
+            connectionAudio.PlayOneShot(connectionSound);
+        }
         var respawn = player.GetComponent<NearestRespawn>(); if (respawn != null) respawn.ActivateCheckpoint(checkpoints[index + 1]);
         else { var health = player.GetComponent<PlayerHealth>(); if (health != null) health.respawnPoint = checkpoints[index + 1]; }
         yield return new WaitForSeconds(revealHold);

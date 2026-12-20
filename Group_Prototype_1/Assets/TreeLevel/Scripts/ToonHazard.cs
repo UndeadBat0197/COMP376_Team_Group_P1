@@ -1,14 +1,16 @@
+
 using UnityEngine;
 
-/// <summary>
-/// Trigger volume that hurts the player (thorns and similar).
-/// Uses the project's existing PlayerHealth, which already handles
-/// the short invincibility after a hit.
-/// </summary>
 [RequireComponent(typeof(Collider))]
 public class ToonHazard : MonoBehaviour
 {
     public float damage = 1f;
+
+    [Header("Thorn Hit Audio")]
+    public AudioClip hitSound;
+
+    [Range(0f, 1f)]
+    public float hitVolume = 0.8f;
 
     void Awake()
     {
@@ -27,9 +29,24 @@ public class ToonHazard : MonoBehaviour
 
     void Hurt(Collider other)
     {
-        PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
+        PlayerHealth health =
+            other.GetComponentInParent<PlayerHealth>();
 
-        if (health != null)
-            health.TakeDamage(damage);
+        if (health == null)
+            return;
+
+        Vector3 hitPosition = health.transform.position;
+
+        if (health.TakeDamage(damage))
+        {
+            if (hitSound != null)
+            {
+                AudioSource.PlayClipAtPoint(
+                    hitSound,
+                    hitPosition,
+                    hitVolume
+                );
+            }
+        }
     }
 }

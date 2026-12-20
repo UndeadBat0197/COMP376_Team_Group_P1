@@ -37,6 +37,12 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     public float suctionDuration = 1.1f, alignmentDuration = 1.5f, cameraTravel = .9f, joinDuration = 1.3f, joinHold = .35f, finalHold = 2.5f;
     public float pickupRadius = 2.0f;
     public AudioClip joinSound, pickupSound;
+
+    [Header("Cinematic Audio")]
+    public AudioClip rollingSound;
+    public AudioClip stageClearSound;
+    public AudioClip finalVictorySound;
+    public AudioSource cinematicAudio;
     public string mainMenu = "Main_Menu";
     public bool showBackstory = true;
     public bool requireAcorns = true;
@@ -1012,7 +1018,35 @@ public sealed class ForestTutorialV2 : MonoBehaviour
     IEnumerator Join(int nextIndex)
     {
         Freeze(); TakeCamera();
+
+        // Use a dedicated 2D source for the tutorial cinematic.
+        if (!cinematicAudio && (rollingSound || stageClearSound))
+        {
+            cinematicAudio = gameObject.AddComponent<AudioSource>();
+            cinematicAudio.playOnAwake = false;
+            cinematicAudio.loop = false;
+            cinematicAudio.spatialBlend = 0f;
+        }
+
+        // Start the rolling sound while the camera moves overhead.
+        if (cinematicAudio && rollingSound)
+        {
+            cinematicAudio.Stop();
+            cinematicAudio.PlayOneShot(rollingSound);
+        }
+
         yield return Overhead(cameraTravel);
+
+        // Stop the rolling sound and immediately play the stage victory cue.
+        if (cinematicAudio)
+        {
+            cinematicAudio.Stop();
+            if (stageClearSound)
+                cinematicAudio.PlayOneShot(stageClearSound);
+        }
+
+        // Start the original trunk-merging animation half a second later.
+        yield return new WaitForSeconds(0.5f);
         var previous=sections[nextIndex-1]; var next=sections[nextIndex];
         if(gapPlatforms!=null && nextIndex-1<gapPlatforms.Length && gapPlatforms[nextIndex-1])gapPlatforms[nextIndex-1].SetActive(false);
         if(previous.endCap) previous.endCap.SetActive(false);
@@ -1060,6 +1094,22 @@ public sealed class ForestTutorialV2 : MonoBehaviour
             for(float t=0;t<.65f;t+=Time.deltaTime){crown[i].localScale=Vector3.Lerp(Vector3.zero,crownScales[i],Mathf.SmoothStep(0,1,t/.65f));yield return null;}
             crown[i].localScale=crownScales[i];yield return new WaitForSeconds(.2f);
         }
+        // Play the final victory cue after the tree crown has been restored.
+        if (finalVictorySound)
+        {
+            if (!cinematicAudio)
+            {
+                cinematicAudio = gameObject.AddComponent<AudioSource>();
+                cinematicAudio.playOnAwake = false;
+                cinematicAudio.loop = false;
+                cinematicAudio.spatialBlend = 0f;
+            }
+
+            cinematicAudio.Stop();
+            cinematicAudio.ignoreListenerPause = true;
+            cinematicAudio.PlayOneShot(finalVictorySound);
+        }
+
         yield return new WaitForSeconds(finalHold); page=4; busy=false; SyncMenus(); SetPaused(true);
     }
     // Keep the mandatory lessons on the empty starting pipe. A runner who

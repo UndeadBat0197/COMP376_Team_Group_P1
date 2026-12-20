@@ -1442,6 +1442,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &16332776
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2066,6 +2068,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &25058981
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3590,6 +3594,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &39463972
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4941,6 +4947,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &47431090
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6105,6 +6113,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &61353990
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8835,6 +8845,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &90364089
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -12133,6 +12145,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &126709259
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -18361,6 +18375,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &180887938
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19975,6 +19991,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &193771992
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21351,6 +21369,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &211359790
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28420,6 +28440,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &274067994
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -170040,6 +170062,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &279639440
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -172608,6 +172632,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &307330044
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -172825,6 +172851,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &308344719
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -175325,6 +175353,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &330746908
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -175624,6 +175654,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &335018440
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -179324,6 +179356,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &375457613
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -179858,6 +179892,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &381937280
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -186742,6 +186778,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &441191311
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -187620,6 +187658,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &445310849
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -188604,6 +188644,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &463636620
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -188688,6 +188730,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &466759974
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -190308,6 +190352,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &481207991
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -195161,6 +195207,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &528955281
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -338438,6 +338486,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &552988165
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -341456,6 +341506,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &585136763
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -344690,6 +344742,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &617191270
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -345446,6 +345500,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &622532148
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -347150,6 +347206,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &633683316
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -347864,6 +347922,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &641726092
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -353736,6 +353796,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &711078466
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -353820,6 +353882,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &712628716
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -357805,6 +357869,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &754480824
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -359732,6 +359798,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &770100394
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -361345,6 +361413,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &780362044
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -361571,6 +361641,10 @@ MonoBehaviour:
   pickupRadius: 2
   joinSound: {fileID: 0}
   pickupSound: {fileID: 8300000, guid: da674312d27b149b18b0acd37abcc4b4, type: 3}
+  rollingSound: {fileID: 0}
+  stageClearSound: {fileID: 8300000, guid: 544863ccd4c19490ea5dcb68b85444ab, type: 3}
+  finalVictorySound: {fileID: 8300000, guid: 91786f96395074463972020404bdd0c3, type: 3}
+  cinematicAudio: {fileID: 0}
   mainMenu: Main_Menu
   showBackstory: 0
   requireAcorns: 1
@@ -361847,6 +361921,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &786379917
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -365323,6 +365399,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &819918111
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -367820,6 +367898,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &844883009
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -370957,6 +371037,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &883750099
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -371041,6 +371123,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &884870334
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -371382,6 +371466,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &888366998
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -371646,6 +371732,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &894124856
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -372244,6 +372332,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &901272390
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -376013,6 +376103,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &938333315
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -378205,6 +378297,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &957132201
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -380293,6 +380387,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &976813219
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -380827,6 +380923,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &984516629
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -382919,6 +383017,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1004528689
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -383993,6 +384093,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1018039183
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -386538,6 +386640,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1057186634
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -390829,6 +390933,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1094624973
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -391363,6 +391469,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1100257619
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -394593,6 +394701,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1129425215
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -394677,6 +394787,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1129700022
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -394875,6 +394987,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1133103855
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -395139,6 +395253,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1136628109
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -396393,6 +396509,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1150202056
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -397107,6 +397225,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1159501365
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -397191,6 +397311,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1160726446
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -398649,6 +398771,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1178712967
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -398913,6 +399037,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1179588905
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -401444,6 +401570,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1206789609
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -405571,6 +405699,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1250853515
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -407588,6 +407718,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1268480985
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -408122,6 +408254,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1273284619
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -409819,6 +409953,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1283580702
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -410665,6 +410801,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1289744751
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -415275,6 +415413,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1344173886
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -416064,6 +416204,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1349612264
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -416868,6 +417010,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1357772429
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -420112,6 +420256,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1386452761
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -422536,6 +422682,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1403861873
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -423070,6 +423218,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1406580250
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -426436,6 +426586,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1434466710
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -429142,6 +429294,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1469212169
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -431529,6 +431683,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1495639913
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -431793,6 +431949,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1497758110
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -432327,6 +432485,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1506538723
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -434634,6 +434794,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1533360761
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -434718,6 +434880,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1535083646
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -436062,6 +436226,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1542303168
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -437300,6 +437466,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1554227888
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -441523,6 +441691,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1599428287
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -442057,6 +442227,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1606457386
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -443253,6 +443425,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1618232778
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -444639,6 +444813,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1627683016
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -445114,6 +445290,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1634976850
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -445558,6 +445736,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1638352413
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -445642,6 +445822,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1639697080
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -446955,6 +447137,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1650588906
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -447620,6 +447804,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1657658058
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -449446,6 +449632,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1678309872
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -449530,6 +449718,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1680915604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -450777,6 +450967,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1689257087
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -452661,6 +452853,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1714006840
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -453518,6 +453712,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1719531550
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -458713,6 +458909,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1767049603
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -460867,6 +461065,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1793765585
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -461491,6 +461691,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1801738537
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -467289,6 +467491,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1849367096
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -468956,6 +469160,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1866796349
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -470210,6 +470416,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1878865379
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -470654,6 +470862,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1883447486
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -476121,6 +476331,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1950585756
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -476237,6 +476449,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1950999738
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -476893,6 +477107,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1959423668
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -478147,6 +478363,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &1969303201
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -482304,6 +482522,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2005468343
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -483558,6 +483778,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2014748869
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -486763,6 +486985,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2041534514
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -487027,6 +487251,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2046589152
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -488101,6 +488327,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2051361899
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -488870,6 +489098,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2056146350
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -490034,6 +490264,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2068447777
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -490388,6 +490620,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2072022612
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -491666,6 +491900,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2086442408
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -491930,6 +492166,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2087554835
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -492014,6 +492252,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2087685054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -496011,6 +496251,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2121423764
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -498128,6 +498370,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToonHazard
   damage: 1
+  hitSound: {fileID: 0}
+  hitVolume: 0.8
 --- !u!65 &2144573208
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -499871,6 +500115,10 @@ PrefabInstance:
       propertyPath: cam
       value: 
       objectReference: {fileID: 251562702}
+    - target: {fileID: 5945072458571866473, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
+      propertyPath: jumpSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 5036fbcd6f9034c3a8a25b81fc0877d9, type: 3}
     - target: {fileID: 5945072458571866473, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
       propertyPath: airControl
       value: 0.55

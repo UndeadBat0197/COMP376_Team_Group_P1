@@ -4582,6 +4582,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5945072458571866473, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
+      propertyPath: jumpSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 5036fbcd6f9034c3a8a25b81fc0877d9, type: 3}
+    - target: {fileID: 5945072458571866473, guid: ded2d854ff529aa4cbb96bb5c51d9376, type: 3}
       propertyPath: footstepSound
       value: 
       objectReference: {fileID: 8300000, guid: d91afe8ac4563482b8552c199161198d, type: 3}
