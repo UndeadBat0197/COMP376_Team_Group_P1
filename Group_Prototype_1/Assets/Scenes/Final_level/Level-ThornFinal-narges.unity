@@ -198533,7 +198533,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -9.5, z: 49.750008}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1211022268}
   m_Father: {fileID: 585191442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &257706539
@@ -480050,6 +480051,7 @@ Transform:
   - {fileID: 1309390937}
   - {fileID: 1528832512}
   - {fileID: 1383939522}
+  - {fileID: 1958934240}
   m_Father: {fileID: 241081002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &388835422
@@ -541920,6 +541922,7 @@ Transform:
   - {fileID: 1228032635}
   - {fileID: 491215953}
   - {fileID: 132256557}
+  - {fileID: 1145782677}
   m_Father: {fileID: 241081002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &477971381
@@ -545988,7 +545991,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -9.5, z: 129.25003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1914877566}
   m_Father: {fileID: 585191442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &483345121
@@ -1080616,7 +1080620,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -9.5, z: 208.75003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1215000137}
   m_Father: {fileID: 585191442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1081851879
@@ -1259513,7 +1259518,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -9.5, z: -29.750008}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1019086180}
   m_Father: {fileID: 585191442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1304550624
@@ -1532986,6 +1532992,7 @@ Transform:
   - {fileID: 124177937}
   - {fileID: 1183746534}
   - {fileID: 1255672072}
+  - {fileID: 1854641762}
   m_Father: {fileID: 241081002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1633143966
@@ -1712208,6 +1712215,7 @@ Transform:
   - {fileID: 1694267654}
   - {fileID: 1847944141}
   - {fileID: 2081829854}
+  - {fileID: 1161822824}
   m_Father: {fileID: 241081002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1884702677
@@ -1916132,3 +1916140,555 @@ SceneRoots:
   - {fileID: 2127998145}
   - {fileID: 1905795828}
   - {fileID: 585191442}
+--- !u!1 &1006393380
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1019086180}
+  - component: {fileID: 1757652362}
+  m_Layer: 0
+  m_Name: Rest Flag 1 - Maze 1 Entrance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1019086180
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006393380}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.146730, w: 0.989177}
+  m_LocalPosition: {x: 3.1387, y: -0.8470, z: -0.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1304413964}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 16.875}
+--- !u!114 &1757652362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006393380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 0
+  respawnPoint: {fileID: 1304413964}
+  activeAtStart: 1
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: -2.7, y: 2.0, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1707851413
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1145782677}
+  - component: {fileID: 1124972592}
+  m_Layer: 0
+  m_Name: Rest Flag 2 - Maze 1 Halfway
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1145782677
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1707851413}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.427555, w: -0.903989}
+  m_LocalPosition: {x: -8.5229, y: -6.6588, z: -2.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1994387193}
+  m_Father: {fileID: 477664797}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 309.375}
+--- !u!1 &1468362461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1994387193}
+  m_Layer: 0
+  m_Name: Respawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1994387193
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1468362461}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 0.0000, y: 1.3800, z: -1.8000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1145782677}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1124972592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1707851413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 1
+  respawnPoint: {fileID: 1994387193}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 1
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: 0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1183040185
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1211022268}
+  - component: {fileID: 1637382811}
+  m_Layer: 0
+  m_Name: Rest Flag 3 - Maze 2 Entrance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1211022268
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1183040185}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.146730, w: 0.989177}
+  m_LocalPosition: {x: 3.1387, y: -0.8470, z: -0.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 257617994}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 16.875}
+--- !u!114 &1637382811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1183040185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 2
+  respawnPoint: {fileID: 257617994}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: -2.7, y: 2.0, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1776817854
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1854641762}
+  - component: {fileID: 1778330308}
+  m_Layer: 0
+  m_Name: Rest Flag 4 - Maze 2 Halfway
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1854641762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1776817854}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.803208, w: -0.595699}
+  m_LocalPosition: {x: -10.2854, y: 3.3420, z: 5.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1884493597}
+  m_Father: {fileID: 1632989034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 253.125}
+--- !u!1 &1077248138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1884493597}
+  m_Layer: 0
+  m_Name: Respawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1884493597
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077248138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 0.0000, y: 1.3800, z: -1.8000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1854641762}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1778330308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1776817854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 3
+  respawnPoint: {fileID: 1884493597}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 1
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: 0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1208239463
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1914877566}
+  - component: {fileID: 1259939418}
+  m_Layer: 0
+  m_Name: Rest Flag 5 - Maze 3 Entrance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1914877566
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208239463}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.146730, w: 0.989177}
+  m_LocalPosition: {x: 3.1387, y: -0.8470, z: -0.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 483291458}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 16.875}
+--- !u!114 &1259939418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208239463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 4
+  respawnPoint: {fileID: 483291458}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: -2.7, y: 2.0, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1204575928
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161822824}
+  - component: {fileID: 1280099296}
+  m_Layer: 0
+  m_Name: Rest Flag 6 - Maze 3 Halfway
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1161822824
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204575928}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.803208, w: -0.595699}
+  m_LocalPosition: {x: -10.0656, y: 4.0668, z: 0.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1585231116}
+  m_Father: {fileID: 1884579563}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 253.125}
+--- !u!1 &1622036400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1585231116}
+  m_Layer: 0
+  m_Name: Respawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1585231116
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622036400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 0.0000, y: 1.3800, z: -1.8000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1161822824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1280099296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204575928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 5
+  respawnPoint: {fileID: 1585231116}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 1
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: 0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1625755605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1215000137}
+  - component: {fileID: 1445753271}
+  m_Layer: 0
+  m_Name: Rest Flag 7 - Maze 4 Entrance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1215000137
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1625755605}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.146730, w: 0.989177}
+  m_LocalPosition: {x: 3.1387, y: -0.8470, z: -0.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1081789237}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 16.875}
+--- !u!114 &1445753271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1625755605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 6
+  respawnPoint: {fileID: 1081789237}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: -2.7, y: 2.0, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1479241236
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1958934240}
+  - component: {fileID: 1346350787}
+  m_Layer: 0
+  m_Name: Rest Flag 8 - Maze 4 Halfway
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1958934240
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479241236}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0.989177, w: 0.146730}
+  m_LocalPosition: {x: 2.9807, y: 10.3950, z: -2.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1375363468}
+  m_Father: {fileID: 388812409}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 163.125}
+--- !u!1 &1260039534
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1375363468}
+  m_Layer: 0
+  m_Name: Respawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1375363468
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1260039534}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 0.0000, y: 1.3800, z: -1.8000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1958934240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1346350787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479241236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 7
+  respawnPoint: {fileID: 1375363468}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 1
+  areaSize: {x: 8, y: 6, z: 5}
+  areaCenter: {x: 0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12

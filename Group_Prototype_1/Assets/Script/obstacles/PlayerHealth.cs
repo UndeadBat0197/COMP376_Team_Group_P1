@@ -108,6 +108,22 @@ public class PlayerHealth : MonoBehaviour
         hurtSource.PlayOneShot(hurtSound, hurtVolume);
     }
 
+    /// <summary>
+    /// Instant death that ignores the short invincibility after a hit,
+    /// e.g. falling off the level. Respawns at the saved checkpoint.
+    /// </summary>
+    public void Kill()
+    {
+        if (IsDead)
+            return;
+
+        CurrentHealth = 0f;
+        invincibleUntil = 0f;
+        PlayHurtSound();
+        onDamaged?.Invoke(CurrentHealth);
+        Die();
+    }
+
     // Damage as a fraction of max health (0.3333 = one third).
     public bool TakeDamageFraction(float fraction)
     {
