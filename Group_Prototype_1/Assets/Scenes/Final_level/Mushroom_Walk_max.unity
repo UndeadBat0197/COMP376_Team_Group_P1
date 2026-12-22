@@ -9088,6 +9088,7 @@ GameObject:
   - component: {fileID: 1114677084}
   - component: {fileID: 1114677085}
   - component: {fileID: 1114677086}
+  - component: {fileID: 1430532635}
   m_Layer: 0
   m_Name: Rotating obstacles
   m_TagString: Untagged
@@ -9145,6 +9146,25 @@ MonoBehaviour:
   targetLimitAngle: 90
   targetRotationSpeed: 25
   checkpointAngle: 0
+--- !u!114 &1430532635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114677083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79aafe2c3b5864d13a6dfb0e4f93e0f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeRotationSound
+  treeRotator: {fileID: 1114677085}
+  rotationSound: {fileID: 8300000, guid: 9b2c5f346131e4536898bce77ddfbb07, type: 3}
+  volume: 0.45
+  minRotationSpeed: 0.1
+  maxRotationSpeed: 100
+  normalPitch: 1
+  changePitchWithSpeed: 0
 --- !u!54 &1114677086
 Rigidbody:
   m_ObjectHideFlags: 0

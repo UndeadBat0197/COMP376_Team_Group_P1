@@ -150,6 +150,8 @@ MonoBehaviour:
   flickerWhileInvincible: 1
   onDeath: 0
   respawnPoint: {fileID: 0}
+  hurtSound: {fileID: 8300000, guid: 56544778003614a009ba16a21c7621eb, type: 3}
+  hurtVolume: 0.7
   onDamaged:
     m_PersistentCalls:
       m_Calls: []

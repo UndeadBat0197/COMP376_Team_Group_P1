@@ -22,6 +22,12 @@ public class PlayerHealth : MonoBehaviour
     [Tooltip("Optional. Where to respawn. Leave empty to respawn where the player started.")]
     public Transform respawnPoint;
 
+    [Header("Sound")]
+    [Tooltip("Played every time the player loses health, in every level. " +
+             "Hazards with their own hit sound skip theirs when this is set.")]
+    public AudioClip hurtSound;
+    [Range(0f, 1f)] public float hurtVolume = 0.7f;
+
     [Header("Events (optional hooks for sounds, effects)")]
     public UnityEvent<float> onDamaged;   // passes current health
     public UnityEvent onDied;
@@ -36,6 +42,7 @@ public class PlayerHealth : MonoBehaviour
     private Quaternion startRotation;
     private Renderer[] renderers;
     private CharacterController controller;
+    private AudioSource hurtSource;
 
     void Awake()
     {
@@ -74,12 +81,31 @@ public class PlayerHealth : MonoBehaviour
         invincibleUntil = Time.time + invincibilityTime;
 
         Debug.Log($"Player hit! Health: {CurrentHealth:0.##}/{maxHealth}");
+        PlayHurtSound();
         onDamaged?.Invoke(CurrentHealth);
 
         if (IsDead)
             Die();
 
         return true;
+    }
+
+    void PlayHurtSound()
+    {
+        if (hurtSound == null)
+            return;
+
+        if (hurtSource == null)
+        {
+            // 2D, so it is just as loud wherever the camera is.
+            hurtSource = gameObject.AddComponent<AudioSource>();
+            hurtSource.playOnAwake = false;
+            hurtSource.loop = false;
+            hurtSource.spatialBlend = 0f;
+        }
+
+        hurtSource.pitch = Random.Range(0.94f, 1.06f);
+        hurtSource.PlayOneShot(hurtSound, hurtVolume);
     }
 
     // Damage as a fraction of max health (0.3333 = one third).
