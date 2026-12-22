@@ -167,7 +167,12 @@ public class InGameMenuExtras : MonoBehaviour
         if (ready && !deathShown && player != null &&
             Time.timeScale > 0f && player.position.y < FallDeathY)
         {
-            ShowDeathScreen(true);
+            // Respawn at the saved checkpoint instead of restarting the
+            // whole level; only restart if there is no health to kill.
+            if (health != null && !health.IsDead)
+                health.Kill();
+            else
+                ShowDeathScreen(true);
         }
     }
 

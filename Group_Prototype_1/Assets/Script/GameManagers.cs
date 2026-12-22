@@ -226,9 +226,11 @@ public class GameManager : MonoBehaviour
 
             if (health != null && !health.IsDead)
             {
-                // A lethal hit triggers onDied, allowing
-                // NearestRespawn to select the checkpoint.
-                health.TakeDamage(health.maxHealth);
+                // Kill() also works during the short invincibility
+                // after a hit (a hit then a fall used to restart the
+                // whole level). onDied lets the checkpoint system pick
+                // where to respawn.
+                health.Kill();
             }
 
             return;

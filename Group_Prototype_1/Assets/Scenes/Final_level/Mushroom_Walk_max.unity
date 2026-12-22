@@ -2870,7 +2870,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &291373361
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4309,7 +4309,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &531950502
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5688,7 +5688,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &629868475
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -6677,7 +6677,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &780230600
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8712,7 +8712,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &1098946726
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -9088,6 +9088,7 @@ GameObject:
   - component: {fileID: 1114677084}
   - component: {fileID: 1114677085}
   - component: {fileID: 1114677086}
+  - component: {fileID: 1430532635}
   m_Layer: 0
   m_Name: Rotating obstacles
   m_TagString: Untagged
@@ -9145,6 +9146,25 @@ MonoBehaviour:
   targetLimitAngle: 90
   targetRotationSpeed: 25
   checkpointAngle: 0
+--- !u!114 &1430532635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114677083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79aafe2c3b5864d13a6dfb0e4f93e0f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TreeRotationSound
+  treeRotator: {fileID: 1114677085}
+  rotationSound: {fileID: 8300000, guid: 9b2c5f346131e4536898bce77ddfbb07, type: 3}
+  volume: 0.45
+  minRotationSpeed: 0.1
+  maxRotationSpeed: 100
+  normalPitch: 1
+  changePitchWithSpeed: 0
 --- !u!54 &1114677086
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -18006,6 +18026,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1082403355}
   - {fileID: 2102794828}
   - {fileID: 1158747895}
   - {fileID: 1114677084}
@@ -18026,3 +18047,348 @@ SceneRoots:
   - {fileID: 1067758148}
   - {fileID: 1600583898}
   - {fileID: 147047177}
+--- !u!1 &1567049522
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1082403355}
+  m_Layer: 0
+  m_Name: Rest Flags (checkpoints)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1082403355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567049522}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 0.0000, y: 0.0000, z: 0.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1120288419}
+  - {fileID: 1670749385}
+  - {fileID: 1940611864}
+  - {fileID: 1994380572}
+  - {fileID: 1001914687}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!1 &1502200848
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1120288419}
+  - component: {fileID: 1907556892}
+  - component: {fileID: 1363375760}
+  m_Layer: 0
+  m_Name: Rest Flag 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1120288419
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1502200848}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 2.3000, y: 0.1200, z: -190.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1082403355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1907556892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1502200848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 1
+  respawnPoint: {fileID: 1067758148}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 13, y: 7, z: 5}
+  areaCenter: {x: -1.7, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!65 &1363375760
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1502200848}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.0, y: 0.12, z: 2.4}
+  m_Center: {x: 0, y: 0.06, z: 0.1}
+--- !u!1 &1016510063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1670749385}
+  - component: {fileID: 1005780689}
+  - component: {fileID: 1290834248}
+  m_Layer: 0
+  m_Name: Rest Flag 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1670749385
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016510063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 2.3000, y: 0.1200, z: -130.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1082403355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1005780689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016510063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 2
+  respawnPoint: {fileID: 215069538}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 13, y: 7, z: 5}
+  areaCenter: {x: -1.7, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!65 &1290834248
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016510063}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.0, y: 0.12, z: 2.4}
+  m_Center: {x: 0, y: 0.06, z: 0.1}
+--- !u!1 &1810129546
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1940611864}
+  - component: {fileID: 1219836179}
+  m_Layer: 0
+  m_Name: Rest Flag 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1940611864
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810129546}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 3.6000, y: 19.9200, z: -87.0000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1082403355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1219836179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810129546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 3
+  respawnPoint: {fileID: 81666318}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 13, y: 7, z: 5}
+  areaCenter: {x: -3.0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1584046376
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1994380572}
+  - component: {fileID: 1751812103}
+  m_Layer: 0
+  m_Name: Rest Flag 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1994380572
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584046376}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 3.6000, y: 20.1200, z: -17.3000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1082403355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1751812103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584046376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 4
+  respawnPoint: {fileID: 1945374518}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 13, y: 7, z: 5}
+  areaCenter: {x: -3.0, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
+--- !u!1 &1269964713
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001914687}
+  - component: {fileID: 1312296892}
+  m_Layer: 0
+  m_Name: Rest Flag 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1001914687
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269964713}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+  m_LocalPosition: {x: 2.4000, y: 20.1200, z: 55.5000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1082403355}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0.00}
+--- !u!114 &1312296892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269964713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83748bc3ca594cc185669e0dbc3883a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RestFlag
+  order: 5
+  respawnPoint: {fileID: 1775804150}
+  activeAtStart: 0
+  healOnReach: 1
+  reachArea: 0
+  areaSize: {x: 13, y: 7, z: 5}
+  areaCenter: {x: -1.8, y: 2.5, z: 0}
+  sliceHalfDepth: 1.5
+  sliceRadius: 12
